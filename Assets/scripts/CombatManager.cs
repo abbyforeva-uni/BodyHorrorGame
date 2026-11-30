@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -32,6 +32,14 @@ public class CombatManager : MonoBehaviour
     public int playerHP = 30;
     public int playerMaxHP = 30;
 
+    [Header("Damage and shi")]
+    public int block = 0;
+    public TMP_Text blockText;
+    static readonly Color DamageColor = new Color(0.9f, 0.2f, 0.2f);
+    static readonly Color BlockColor = new Color(0.3f, 0.6f, 1f);
+    static readonly Color HealColor = new Color(0.3f, 0.9f, 0.3f);
+
+
     public CombatState State { get; private set; }
 
     void Start()
@@ -54,8 +62,10 @@ public class CombatManager : MonoBehaviour
         SetState(CombatState.PlayerTurn);
         DragDropManager.Instance.CanInteract = true;
         endTurnButton.interactable = true;
+        block = 0;                                    // ← I THINK THIS REPLACES BLOCK BUT ITS TOO SIMPLE OF A LINE OF A CODE ???
         playerHand.ClearHand();
         playerHand.DrawRandom(3);
+        UpdateHpDisplay();
     }
 
     void OnEndTurnPressed()
@@ -73,10 +83,7 @@ public class CombatManager : MonoBehaviour
         var selected = playerHand.GetSelectedCards();
         foreach (var card in selected)
         {
-            Vector3 pos = card.data.cardType == CardType.Attack
-                ? enemyTransform.position
-                : playerAvatarTransform.position;
-            SpawnNumber(card.data.value.ToString(), card.data.valueColor, pos);
+            ApplyCardEffect(card.data);
             yield return new WaitForSeconds(0.15f);
         }
 
@@ -97,10 +104,28 @@ public class CombatManager : MonoBehaviour
     {
         SetState(CombatState.EnemyTurn);
         yield return new WaitForSeconds(0.3f);
-        SpawnNumber(enemyAttackDamage.ToString(), Color.red, playerAvatarTransform.position);
-        playerHP -= enemyAttackDamage;
+
+        int incoming = enemyAttackDamage;
+        int absorbed = Mathf.Min(block, incoming);
+        block -= absorbed;
+        incoming -= absorbed;
+
+        if (absorbed > 0)
+            SpawnNumber("-" + absorbed, BlockColor, playerAvatarTransform.position);
+
+        if (incoming > 0)
+        {
+            playerHP -= incoming;
+            if (playerHP < 0) playerHP = 0;
+            SpawnNumber(incoming.ToString(), DamageColor, playerAvatarTransform.position);
+        }
+
         UpdateHpDisplay();
         yield return new WaitForSeconds(0.8f);
+
+        if (playerHP <= 0) { SetState(CombatState.Defeat); yield break; }
+
+        StartPlayerTurn();
     }
 
     void SpawnNumber(string text, Color color, Vector3 worldPos)
@@ -113,6 +138,7 @@ public class CombatManager : MonoBehaviour
     {
         if (playerHpText) playerHpText.text = $"{playerHP} / {playerMaxHP}";
         if (enemyHpText) enemyHpText.text = $"{enemyHP} / {enemyMaxHP}";
+        if (blockText) blockText.text = block > 0 ? $"Block: {block}" : "";
         if (playerHpBar) playerHpBar.fillAmount = (float)playerHP / playerMaxHP;
         if (enemyHpBar) enemyHpBar.fillAmount = (float)enemyHP / enemyMaxHP;
     }
@@ -121,5 +147,40 @@ public class CombatManager : MonoBehaviour
     {
         State = s;
         if (stateLabel) stateLabel.text = s.ToString();
+    }
+    public void ApplyCardEffect(CardData card)
+    {
+        switch (card.cardType)
+        {
+            case CardType.Attack:
+                enemyHP -= card.value;
+                if (enemyHP < 0) enemyHP = 0;
+                SpawnNumber(card.value.ToString(), DamageColor, enemyTransform.position);
+                break;
+
+            case CardType.Defend:
+                block += card.value;
+                SpawnNumber("+" + card.value, BlockColor, playerAvatarTransform.position);
+                break;
+
+            case CardType.Special:
+                // not implemented yet — placeholder
+                SpawnNumber("?", Color.gray, playerAvatarTransform.position);
+                break;
+        }
+        UpdateHpDisplay();
+    }
+    public void PlaySingleCard(CardView card)
+    {
+        if (State != CombatState.PlayerTurn) return;
+        if (!playerHand.handViews.Contains(card)) return;
+
+        ApplyCardEffect(card.data);
+
+        playerHand.handViews.Remove(card);
+        Destroy(card.gameObject);
+
+        if (enemyHP <= 0)
+            SetState(CombatState.Victory);
     }
 }

@@ -3,6 +3,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using TMPro;
 
+
 public class CardView : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler
 {
     public CardData data;
@@ -27,6 +28,11 @@ public class CardView : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDrag
 
     public bool IsSelected => selected;
 
+    [Header("Selection visual")]
+    public Color normalTint = Color.white;
+    public Color selectedTint = new Color(1f, 0.95f, 0.6f, 1f);  // warm yellow
+    public UnityEngine.UI.Outline glowOutline;
+
     void Awake()
     {
         rect = GetComponent<RectTransform>();
@@ -42,17 +48,29 @@ public class CardView : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDrag
         descriptionText.text = cardData.description;
         if (cardData.cardArt) artImage.sprite = cardData.cardArt;
         if (cardData.cardFrame) frameImage.sprite = cardData.cardFrame;
+
+        if (frameImage != null) normalTint = frameImage.color;   // remember original
     }
     public void ToggleSelect()
+
     {
         selected = !selected;
         transform.localScale = selected ? homeScale * dragScale : homeScale;
+        if (frameImage != null)
+            frameImage.color = selected ? selectedTint : normalTint;
+        // In ToggleSelect, after the frame tint line:
+        if (glowOutline != null) glowOutline.enabled = selected;
+
+        // In ClearSelect:
+        if (glowOutline != null) glowOutline.enabled = false;
     }
 
     public void ClearSelect()
     {
         selected = false;
         transform.localScale = homeScale;
+        if (frameImage != null)
+            frameImage.color = normalTint;
     }
 
     public void OnPointerClick(PointerEventData e)
