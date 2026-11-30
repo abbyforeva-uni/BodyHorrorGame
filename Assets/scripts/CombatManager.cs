@@ -16,6 +16,8 @@ public class CombatManager : MonoBehaviour
     public Transform enemyTransform;
     public Transform playerAvatarTransform;
     public TMP_Text stateLabel;
+    public GameOverUI gameOverUI;
+
 
     [Header("HP Display")]
     public TMP_Text playerHpText;
@@ -147,6 +149,11 @@ public class CombatManager : MonoBehaviour
     {
         State = s;
         if (stateLabel) stateLabel.text = s.ToString();
+
+        if (s == CombatState.Victory && gameOverUI != null)
+            gameOverUI.Show(true);
+        else if (s == CombatState.Defeat && gameOverUI != null)
+            gameOverUI.Show(false);
     }
     public void ApplyCardEffect(CardData card)
     {
