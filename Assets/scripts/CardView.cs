@@ -1,96 +1,65 @@
-﻿    using UnityEngine;
+﻿using System.Collections;
+using TMPro;
+using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
-using TMPro;
-
 
 public class CardView : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler
 {
     public CardData data;
 
-    [Header("Assign in prefab")]
-    public Image frameImage;
-    public Image artImage;
-    public TMP_Text nameText;
-    public TMP_Text valueText;
-    public TMP_Text descriptionText;
-    public CanvasGroup canvasGroup;
-
-    [Header("Drag tuning")]
+    [Header("Selection visuals")]
+    public Color selectedTint = new Color(1f, 0.9f, 0.5f, 1f);
     public float dragScale = 1.15f;
-    public float returnSpeed = 12f;
 
-    private RectTransform rect;
-    private Transform homeParent;
-    private Vector2 homeAnchoredPos;
-    private Vector3 homeScale;
-    private bool selected;
+    Image frameImage;
+    Image artImage;
+    TMP_Text nameText;
+    TMP_Text valueText;
+    TMP_Text descriptionText;
+
+    CanvasGroup canvasGroup;
+    RectTransform rect;
+    Transform homeParent;
+    Vector3 homeScale;
+    Color normalTint = Color.white;
+    bool selected;
+    bool dragging;
 
     public bool IsSelected => selected;
-
-    [Header("Selection visual")]
-    public Color normalTint = Color.white;
-    public Color selectedTint = new Color(1f, 0.95f, 0.6f, 1f);  // warm yellow
-    public UnityEngine.UI.Outline glowOutline;
 
     void Awake()
     {
         rect = GetComponent<RectTransform>();
-        homeScale = transform.localScale;
+        canvasGroup = GetComponent<CanvasGroup>();
+        if (canvasGroup == null) canvasGroup = gameObject.AddComponent<CanvasGroup>();
+
+        frameImage = FindChild<Image>("FrameImage");
+        artImage = FindChild<Image>("ArtImage");
+        nameText = FindChild<TMP_Text>("NameText");
+        valueText = FindChild<TMP_Text>("ValueText");
+        descriptionText = FindChild<TMP_Text>("DescriptionText");
+    }
+
+    T FindChild<T>(string name) where T : Component
+    {
+        var t = transform.Find(name);
+        return t != null ? t.GetComponent<T>() : null;
     }
 
     public void Setup(CardData cardData)
     {
         data = cardData;
-        nameText.text = cardData.cardName;
-        valueText.text = cardData.value.ToString();
-        valueText.color = cardData.valueColor;
-        descriptionText.text = cardData.description;
-        if (cardData.cardArt) artImage.sprite = cardData.cardArt;
-        if (cardData.cardFrame) frameImage.sprite = cardData.cardFrame;
-
-        if (frameImage != null) normalTint = frameImage.color;   // remember original
-    }
-    public void ToggleSelect()
-
-    {
-        selected = !selected;
-        transform.localScale = selected ? homeScale * dragScale : homeScale;
-        if (frameImage != null)
-            frameImage.color = selected ? selectedTint : normalTint;
-        // In ToggleSelect, after the frame tint line:
-        if (glowOutline != null) glowOutline.enabled = selected;
-
-        // In ClearSelect:
-        if (glowOutline != null) glowOutline.enabled = false;
-    }
-
-    public void ClearSelect()
-    {
-        selected = false;
-        transform.localScale = homeScale;
-        if (frameImage != null)
-            frameImage.color = normalTint;
-    }
-
-    public void OnPointerClick(PointerEventData e)
-    {
-        if (DragDropManager.Instance != null && DragDropManager.Instance.CanInteract)
-            ToggleSelect();
-    }
-
-    public void OnBeginDrag(PointerEventData e)
-    {
-        if (DragDropManager.Instance == null || !DragDropManager.Instance.CanInteract) return;
-        canvasGroup.blocksRaycasts = false;
-        transform.SetParent(DragDropManager.Instance.dragLayer, false);
-        transform.localScale = homeScale * dragScale;
-    }
-
-    public void OnDrag(PointerEventData e)
-    {
-        if (DragDropManager.Instance == null || !DragDropManager.Instance.CanInteract) return;
-        rect.position = e.position;
+        if (nameText) nameText.text = cardData.cardName;
+        if (valueText) { valueText.text = cardData.value.ToString(); valueText.color = cardData.valueColor; }
+        if (descriptionText) descriptionText.text = cardData.description;
+        if (artImage) { artImage.sprite = cardData.cardArt; artImage.enabled = cardData.cardArt != null; }
+        if (frameImage)
+        {
+            if (cardData.cardFrame) frameImage.sprite = cardData.cardFrame;
+            normalTint = frameImage.color;
+        }
+        homeScale = transform.localScale;
     }
 
     public void SetHome(Transform parent)
@@ -99,24 +68,103 @@ public class CardView : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDrag
         rect.SetParent(parent, false);
     }
 
-    public void OnEndDrag(PointerEventData e)
+    void ApplySelectionVisual()
     {
-        canvasGroup.blocksRaycasts = true;
-        transform.SetParent(homeParent, false);
         transform.localScale = selected ? homeScale * dragScale : homeScale;
-        LayoutRebuilder.ForceRebuildLayoutImmediate(homeParent as RectTransform);
-
-        if (DragDropManager.Instance != null && DragDropManager.Instance.playZoneRect != null
-            && RectTransformUtility.RectangleContainsScreenPoint(
-                DragDropManager.Instance.playZoneRect, e.position, e.pressEventCamera))
-        {
-            if (!selected) ToggleSelect();  // ← only select, never deselect
-        }
-        bool overPlayzone = DragDropManager.Instance != null
-    && DragDropManager.Instance.playZoneRect != null
-    && RectTransformUtility.RectangleContainsScreenPoint(
-        DragDropManager.Instance.playZoneRect, e.position, e.pressEventCamera);
-        Debug.Log($"Dropped. overPlayzone={overPlayzone}, selectedBefore={selected}");
+        if (frameImage) frameImage.color = selected ? selectedTint : normalTint;
     }
 
+    public void OnPointerClick(PointerEventData e)
+    {
+        if (dragging) return;
+        if (DragDropManager.Instance == null || !DragDropManager.Instance.CanInteract) return;
+        selected = !selected;
+        ApplySelectionVisual();
+    }
+
+    public void OnBeginDrag(PointerEventData e)
+    {
+        if (DragDropManager.Instance == null || !DragDropManager.Instance.CanInteract) return;
+        dragging = true;
+        canvasGroup.blocksRaycasts = false;
+        transform.SetParent(DragDropManager.Instance.dragLayer, false);
+        transform.localScale = homeScale * dragScale;
+    }
+
+    public void OnDrag(PointerEventData e)
+    {
+        if (!dragging) return;
+        rect.position = e.position;
+    }
+
+    public void OnEndDrag(PointerEventData e)
+    {
+        if (!dragging) return;
+        dragging = false;
+        canvasGroup.blocksRaycasts = true;
+
+        bool overZone = DragDropManager.Instance != null
+            && DragDropManager.Instance.playZoneRect != null
+            && RectTransformUtility.RectangleContainsScreenPoint(
+                DragDropManager.Instance.playZoneRect, e.position, e.pressEventCamera);
+
+        if (overZone && CombatManager.Instance != null)
+        {
+            CombatManager.Instance.PlaySingleCard(this);
+            return;
+        }
+
+        if (homeParent != null)
+        {
+            transform.SetParent(homeParent, false);
+            if (homeParent is RectTransform rt) LayoutRebuilder.ForceRebuildLayoutImmediate(rt);
+        }
+        transform.localScale = selected ? homeScale * dragScale : homeScale;
+    }
+
+    // ── Animation coroutines ────────────────────────────────────────────
+
+    public IEnumerator LiftToScreen(Vector3 worldTarget, float duration = 0.25f)
+    {
+        Vector3 startPos = rect.position;
+
+        transform.SetParent(DragDropManager.Instance.dragLayer, true);
+        rect.position = startPos;
+
+        canvasGroup.blocksRaycasts = false;
+
+        Vector3 startScale = transform.localScale;
+        Vector3 targetScale = homeScale * 1.3f;
+
+        float t = 0f;
+        while (t < duration)
+        {
+            t += Time.deltaTime;
+            float p = Mathf.Clamp01(t / duration);
+            rect.position = Vector3.Lerp(startPos, worldTarget, p);
+            transform.localScale = Vector3.Lerp(startScale, targetScale, p);
+            yield return null;
+        }
+
+        rect.position = worldTarget;
+        transform.localScale = targetScale;
+    }
+
+    public IEnumerator FadeOut(float duration = 0.2f)
+    {
+        Vector3 startScale = transform.localScale;
+        Vector3 targetScale = startScale * 0.85f;
+
+        float t = 0f;
+        while (t < duration)
+        {
+            t += Time.deltaTime;
+            float p = Mathf.Clamp01(t / duration);
+            canvasGroup.alpha = 1f - p;
+            transform.localScale = Vector3.Lerp(startScale, targetScale, p);
+            yield return null;
+        }
+
+        canvasGroup.alpha = 0f;
+    }
 }

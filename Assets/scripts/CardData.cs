@@ -5,11 +5,11 @@ public enum CardType { Attack, Defend, Special }
 [CreateAssetMenu(fileName = "NewCard", menuName = "Oranges/Card Data")]
 public class CardData : ScriptableObject
 {
-    public string cardName;
-    public CardType cardType;
-    public int value;              // the bolded number shown on play
+    public string cardName = "Card";
+    public CardType cardType = CardType.Attack;
+    public int value = 0;
     public Color valueColor = Color.red;
-    public Sprite cardArt;         // replace with your art
-    public Sprite cardFrame;       // replace with your art
-    public string description;
+    public string description = "";
+    public Sprite cardArt;
+    public Sprite cardFrame;
 }

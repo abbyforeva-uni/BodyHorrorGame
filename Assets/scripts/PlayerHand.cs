@@ -3,24 +3,19 @@ using UnityEngine;
 
 public class PlayerHand : MonoBehaviour
 {
-    [Header("Assign")]
-    public RectTransform handContainer;   // horizontal layout group
+    public RectTransform handContainer;
     public CardView cardPrefab;
+    public List<CardData> deck = new List<CardData>();
 
-    [Header("Deck (drag assets here)")]
-    public List<CardData> deck = new();
+    [HideInInspector] public List<CardView> handViews = new List<CardView>();
 
-    public List<CardView> handViews = new();
-    public List<CardData> discardPile = new();
-
-    public void DrawRandom(int count = 3)
+    public void DrawRandom(int count)
     {
+        if (deck.Count == 0 || cardPrefab == null || handContainer == null) return;
         for (int i = 0; i < count; i++)
         {
-            if (deck.Count == 0) return;
-            int idx = Random.Range(0, deck.Count);
-            CardData data = deck[idx];
-            CardView view = Instantiate(cardPrefab, handContainer);
+            var data = deck[Random.Range(0, deck.Count)];
+            var view = Instantiate(cardPrefab, handContainer);
             view.Setup(data);
             view.SetHome(handContainer);
             handViews.Add(view);
@@ -29,26 +24,20 @@ public class PlayerHand : MonoBehaviour
 
     public List<CardView> GetSelectedCards()
     {
-        var result = new List<CardView>();
-        foreach (var c in handViews)
-            if (c.IsSelected) result.Add(c);
-        return result;
+        var list = new List<CardView>();
+        foreach (var c in handViews) if (c != null && c.IsSelected) list.Add(c);
+        return list;
     }
 
     public void DiscardAllSelected()
     {
-        var selected = GetSelectedCards();
-        foreach (var c in selected)
-        {
-            handViews.Remove(c);
-            Destroy(c.gameObject);
-        }
+        var sel = GetSelectedCards();
+        foreach (var c in sel) { handViews.Remove(c); Destroy(c.gameObject); }
     }
 
     public void ClearHand()
     {
-        foreach (var c in handViews)
-            if (c) Destroy(c.gameObject);
+        foreach (var c in handViews) if (c) Destroy(c.gameObject);
         handViews.Clear();
     }
 }
