@@ -48,6 +48,7 @@ public class CombatManager : MonoBehaviour
     {
         SetState(CombatState.Setup);
         if (DragDropManager.Instance) DragDropManager.Instance.CanInteract = false;
+        playerHand.Initialize();                                  // REALLY IMPORTANTTTTT
         yield return null;
         StartPlayerTurn();
     }
@@ -79,10 +80,10 @@ public class CombatManager : MonoBehaviour
         foreach (var card in selected)
         {
             if (card == null) continue;
-            playerHand.handViews.Remove(card);
+            if (enemyHP <= 0) break;
+            playerHand.handViews.Remove(card);   //KEEP THIS IN MIND IF IT BRICKS
             yield return StartCoroutine(PlayCardSequence(card));
             yield return new WaitForSeconds(0.1f);
-            if (enemyHP <= 0) break;
         }
 
         UpdateHpDisplay();
@@ -127,7 +128,7 @@ public class CombatManager : MonoBehaviour
         if (State != CombatState.PlayerTurn) return;
         if (!playerHand.handViews.Contains(card)) return;
 
-        playerHand.handViews.Remove(card);
+        playerHand.handViews.Remove(card);   // HOPEFULLY WORKS ??!?!?!?!?
         StartCoroutine(PlayCardSequenceThenCheckVictory(card));
     }
     IEnumerator PlayCardSequenceThenCheckVictory(CardView card)
@@ -138,8 +139,11 @@ public class CombatManager : MonoBehaviour
     }
     IEnumerator PlayCardSequence(CardView card)
     {
+        if (card == null) yield break;
+
         yield return StartCoroutine(card.LiftToScreen(GetFocusWorldPos()));
         ApplyCardEffect(card.data);
+        if (card.data != null) playerHand.discardPile.Add(card.data);  // DONT FORGET
         yield return new WaitForSeconds(0.35f);
         yield return StartCoroutine(card.FadeOut());
         Destroy(card.gameObject);
@@ -172,6 +176,7 @@ public class CombatManager : MonoBehaviour
 
     void EndCombat(bool victory)
     {
+        if (State == CombatState.Victory || State == CombatState.Defeat) return; // second reminder plzzz abby
         SetState(victory ? CombatState.Victory : CombatState.Defeat);
         if (endTurnButton) endTurnButton.interactable = false;
         if (DragDropManager.Instance) DragDropManager.Instance.CanInteract = false;
