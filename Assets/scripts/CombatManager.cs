@@ -200,7 +200,8 @@ public class CombatManager : MonoBehaviour
         if (card == null) yield break;
         yield return StartCoroutine(card.LiftToScreen(GetFocusWorldPos()));
         ApplyCardEffect(card.data);
-        if (card.data != null) playerHand.discardPile.Add(card.data);
+        if (card.data != null && !card.data.isSpoiled)
+            playerHand.discardPile.Add(card.data);
         yield return new WaitForSeconds(0.35f);
         yield return StartCoroutine(card.FadeOut());
         Destroy(card.gameObject);

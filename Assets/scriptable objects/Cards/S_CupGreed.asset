@@ -10,19 +10,20 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d961ff19083bfe04bb81d9984befa62d, type: 3}
-  m_Name: Special_1 1
+  m_Name: S_CupGreed
   m_EditorClassIdentifier: Assembly-CSharp::CardData
-  cardName: Special
-  cardType: 2
+  cardName: Cup o' Greed
+  cardType: 0
   value: 1
-  energyCost: 2
+  energyCost: 0
+  isSpoiled: 1
   valueColor: {r: 0.5803922, g: 0, b: 0.8274511, a: 1}
-  description: Special effect
-  cardArt: {fileID: 21300000, guid: 59b66cce7f39ffc48a4fc93a4d8176b7, type: 3}
+  description: Draw 2 cards and deal 1 damage
+  cardArt: {fileID: 21300000, guid: 06c51710a5697c3468e4cdd1960948e4, type: 3}
   cardFrame: {fileID: 21300000, guid: 845ff4cb64f4ac6439353232bb74dd8b, type: 3}
-  appliesStatus: 1
+  appliesStatus: 0
   statusTargetsEnemy: 0
   statusType: 0
   statusStacks: 1
   statusDuration: -1
-  drawCards: 0
+  drawCards: 2

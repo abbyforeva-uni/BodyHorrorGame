@@ -9,6 +9,7 @@ public class CardData : ScriptableObject
     public CardType cardType = CardType.Attack;
     public int value = 0;
     public int energyCost = 1;                         // Energy system (i cant believe it worked first try good shi abby)
+    public bool isSpoiled = false;
     public Color valueColor = Color.red;
     public string description = "";
     public Sprite cardArt;
