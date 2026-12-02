@@ -22,12 +22,12 @@ public class CombatManager : MonoBehaviour
     public GameOverUI gameOverUI;
     public TMP_Text stateLabel;
 
-    [Header("Stats")]
+    [Header("Enemy")]
+    public EnemyController enemy;
+
+    [Header("Player stats")]
     public int playerHP = 30;
     public int playerMaxHP = 30;
-    public int enemyHP = 40;
-    public int enemyMaxHP = 40;
-    public int enemyAttackDamage = 5;
 
     public CombatState State { get; private set; }
     public int Block { get; private set; }
@@ -48,7 +48,9 @@ public class CombatManager : MonoBehaviour
     {
         SetState(CombatState.Setup);
         if (DragDropManager.Instance) DragDropManager.Instance.CanInteract = false;
-        playerHand.Initialize();                                  // REALLY IMPORTANTTTTT
+        playerHand.Initialize();
+        if (enemy) enemy.ResetPattern();
+        UpdateHpDisplay();
         yield return null;
         StartPlayerTurn();
     }
@@ -62,6 +64,7 @@ public class CombatManager : MonoBehaviour
         playerHand.ClearHand();
         playerHand.DrawRandom(3);
         UpdateHpDisplay();
+        if (enemy) enemy.UpdateIntentDisplay();
     }
 
     void OnEndTurnPressed()
@@ -80,8 +83,8 @@ public class CombatManager : MonoBehaviour
         foreach (var card in selected)
         {
             if (card == null) continue;
-            if (enemyHP <= 0) break;
-            playerHand.handViews.Remove(card);   //KEEP THIS IN MIND IF IT BRICKS
+            if (enemy == null || enemy.currentHP <= 0) break;
+            playerHand.handViews.Remove(card);
             yield return StartCoroutine(PlayCardSequence(card));
             yield return new WaitForSeconds(0.1f);
         }
@@ -89,7 +92,7 @@ public class CombatManager : MonoBehaviour
         UpdateHpDisplay();
         yield return new WaitForSeconds(0.2f);
 
-        if (enemyHP <= 0) { EndCombat(true); yield break; }
+        if (enemy != null && enemy.currentHP <= 0) { EndCombat(true); yield break; }
 
         yield return StartCoroutine(EnemyTurnRoutine());
 
@@ -103,7 +106,14 @@ public class CombatManager : MonoBehaviour
         SetState(CombatState.EnemyTurn);
         yield return new WaitForSeconds(0.3f);
 
-        int incoming = enemyAttackDamage;
+        if (enemy == null || enemy.CurrentMove == null)
+        {
+            enemy?.AdvancePattern();
+            StartPlayerTurn();
+            yield break;
+        }
+
+        int incoming = enemy.CurrentMove.damage;
         int absorbed = Mathf.Min(Block, incoming);
         Block -= absorbed;
         incoming -= absorbed;
@@ -120,6 +130,8 @@ public class CombatManager : MonoBehaviour
         UpdateHpDisplay();
         yield return new WaitForSeconds(0.8f);
 
+        enemy.AdvancePattern();
+
         if (playerHP <= 0) EndCombat(false);
     }
 
@@ -128,31 +140,26 @@ public class CombatManager : MonoBehaviour
         if (State != CombatState.PlayerTurn) return;
         if (!playerHand.handViews.Contains(card)) return;
 
-        playerHand.handViews.Remove(card);   // HOPEFULLY WORKS ??!?!?!?!?
+        playerHand.handViews.Remove(card);
         StartCoroutine(PlayCardSequenceThenCheckVictory(card));
     }
+
     IEnumerator PlayCardSequenceThenCheckVictory(CardView card)
     {
         yield return StartCoroutine(PlayCardSequence(card));
-        if (enemyHP <= 0 && State == CombatState.PlayerTurn)
+        if (enemy != null && enemy.currentHP <= 0 && State == CombatState.PlayerTurn)
             EndCombat(true);
     }
+
     IEnumerator PlayCardSequence(CardView card)
     {
         if (card == null) yield break;
-
         yield return StartCoroutine(card.LiftToScreen(GetFocusWorldPos()));
         ApplyCardEffect(card.data);
-        if (card.data != null) playerHand.discardPile.Add(card.data);  // DONT FORGET
+        if (card.data != null) playerHand.discardPile.Add(card.data);
         yield return new WaitForSeconds(0.35f);
         yield return StartCoroutine(card.FadeOut());
         Destroy(card.gameObject);
-    }
-    Vector3 GetFocusWorldPos()
-    {
-        if (DragDropManager.Instance != null && DragDropManager.Instance.dragLayer != null)
-            return DragDropManager.Instance.dragLayer.position;
-        return Vector3.zero;
     }
 
     void ApplyCardEffect(CardData card)
@@ -160,7 +167,8 @@ public class CombatManager : MonoBehaviour
         switch (card.cardType)
         {
             case CardType.Attack:
-                enemyHP = Mathf.Max(0, enemyHP - card.value);
+                if (enemy != null)
+                    enemy.currentHP = Mathf.Max(0, enemy.currentHP - card.value);
                 SpawnNumber(card.value.ToString(), DamageColor, enemyTransform.position);
                 break;
             case CardType.Defend:
@@ -176,7 +184,7 @@ public class CombatManager : MonoBehaviour
 
     void EndCombat(bool victory)
     {
-        if (State == CombatState.Victory || State == CombatState.Defeat) return; // second reminder plzzz abby
+        if (State == CombatState.Victory || State == CombatState.Defeat) return;
         SetState(victory ? CombatState.Victory : CombatState.Defeat);
         if (endTurnButton) endTurnButton.interactable = false;
         if (DragDropManager.Instance) DragDropManager.Instance.CanInteract = false;
@@ -185,16 +193,32 @@ public class CombatManager : MonoBehaviour
 
     void SpawnNumber(string text, Color color, Vector3 pos)
     {
-        if (floatingNumberPrefab == null || numberParent == null) return;
-        var fn = Instantiate(floatingNumberPrefab, numberParent);
+        if (floatingNumberPrefab == null) return;
+
+        Transform parent = numberParent;
+        if (parent != null && !parent.gameObject.scene.IsValid())
+        {
+            Debug.LogWarning("SpawnNumber: numberParent is a prefab asset. Reassign to ScreenCanvas.");
+            parent = null;
+        }
+
+        var fn = Instantiate(floatingNumberPrefab, parent);
         fn.Show(text, color, pos);
     }
 
     void UpdateHpDisplay()
     {
         if (playerHpText) playerHpText.text = $"{playerHP} / {playerMaxHP}";
-        if (enemyHpText) enemyHpText.text = $"{enemyHP} / {enemyMaxHP}";
+        if (enemyHpText && enemy != null)
+            enemyHpText.text = $"{enemy.currentHP} / {enemy.maxHP}";
         if (blockText) blockText.text = Block > 0 ? $"Block: {Block}" : "";
+    }
+
+    Vector3 GetFocusWorldPos()
+    {
+        if (DragDropManager.Instance != null && DragDropManager.Instance.dragLayer != null)
+            return DragDropManager.Instance.dragLayer.position;
+        return Vector3.zero;
     }
 
     void SetState(CombatState s)

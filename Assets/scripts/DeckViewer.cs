@@ -1,6 +1,6 @@
+﻿using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using TMPro;
 
 public class DeckViewer : MonoBehaviour
 {
@@ -10,21 +10,17 @@ public class DeckViewer : MonoBehaviour
     public PlayerHand playerHand;
     public RectTransform contentGrid;
     public CardView cardDisplayPrefab;
-    public Button openButton;
     public Button closeButton;
     public TMP_Text titleText;
 
     void Awake()
     {
         Instance = this;
-        if (openButton) openButton.onClick.AddListener(Open);
         if (closeButton) closeButton.onClick.AddListener(Close);
-        gameObject.SetActive(false);
     }
 
-    public void Open()
+    void OnEnable()
     {
-        gameObject.SetActive(true);
         Refresh();
     }
 
@@ -35,11 +31,13 @@ public class DeckViewer : MonoBehaviour
 
     void Refresh()
     {
+        if (contentGrid == null || playerHand == null) return;
+
         for (int i = contentGrid.childCount - 1; i >= 0; i--)
             DestroyImmediate(contentGrid.GetChild(i).gameObject);
 
-        var cards = playerHand.drawPile;
-        if (titleText) titleText.text = $"Draw Pile ({cards.Count})";
+        var cards = playerHand.deck;
+        if (titleText) titleText.text = $"Deck ({cards.Count})";
 
         foreach (var data in cards)
         {
