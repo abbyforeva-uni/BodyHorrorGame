@@ -22,6 +22,11 @@ public class CombatManager : MonoBehaviour
     public GameOverUI gameOverUI;
     public TMP_Text stateLabel;
 
+    [Header("Energy")]
+    public int energyMax = 2;
+    public int energy = 2;
+    public TMP_Text energyText;
+
     [Header("Enemy")]
     public EnemyController enemy;
 
@@ -44,6 +49,12 @@ public class CombatManager : MonoBehaviour
         StartCoroutine(SetupRoutine());
     }
 
+    public bool CanAfford(CardData card)
+    {
+        if (card == null) return false;
+        return energy >= card.energyCost;
+    }
+
     IEnumerator SetupRoutine()
     {
         SetState(CombatState.Setup);
@@ -61,9 +72,12 @@ public class CombatManager : MonoBehaviour
         if (DragDropManager.Instance) DragDropManager.Instance.CanInteract = true;
         if (endTurnButton) endTurnButton.interactable = true;
         Block = 0;
+        energy = energyMax;                                 
         playerHand.ClearHand();
         playerHand.DrawRandom(3);
         UpdateHpDisplay();
+        UpdateEnergyDisplay();                            
+        RefreshCardPlayability();                            
         if (enemy) enemy.UpdateIntentDisplay();
     }
 
@@ -72,6 +86,8 @@ public class CombatManager : MonoBehaviour
         if (State != CombatState.PlayerTurn) return;
         StartCoroutine(ResolvePlayerTurn());
     }
+
+
 
     IEnumerator ResolvePlayerTurn()
     {
@@ -84,6 +100,7 @@ public class CombatManager : MonoBehaviour
         {
             if (card == null) continue;
             if (enemy == null || enemy.currentHP <= 0) break;
+            if (!CanAfford(card.data)) continue;                  // more rail gaurds
             playerHand.handViews.Remove(card);
             yield return StartCoroutine(PlayCardSequence(card));
             yield return new WaitForSeconds(0.1f);
@@ -99,6 +116,16 @@ public class CombatManager : MonoBehaviour
         if (playerHP <= 0) { EndCombat(false); yield break; }
 
         StartPlayerTurn();
+    }
+    void UpdateEnergyDisplay()
+    {
+        if (energyText) energyText.text = $"{energy} / {energyMax}";
+    }
+
+    void RefreshCardPlayability()
+    {
+        foreach (var c in playerHand.handViews)
+            if (c != null) c.SetPlayable(CanAfford(c.data));
     }
 
     IEnumerator EnemyTurnRoutine()
@@ -139,6 +166,7 @@ public class CombatManager : MonoBehaviour
     {
         if (State != CombatState.PlayerTurn) return;
         if (!playerHand.handViews.Contains(card)) return;
+        if (!CanAfford(card.data)) return;                    // more safegaurds
 
         playerHand.handViews.Remove(card);
         StartCoroutine(PlayCardSequenceThenCheckVictory(card));
@@ -164,6 +192,8 @@ public class CombatManager : MonoBehaviour
 
     void ApplyCardEffect(CardData card)
     {
+        energy = Mathf.Max(0, energy - card.energyCost);     //energy stuff i think works
+
         switch (card.cardType)
         {
             case CardType.Attack:
@@ -180,6 +210,8 @@ public class CombatManager : MonoBehaviour
                 break;
         }
         UpdateHpDisplay();
+        UpdateEnergyDisplay();                             
+        RefreshCardPlayability();                           
     }
 
     void EndCombat(bool victory)

@@ -37,7 +37,7 @@ public class DeckViewer : MonoBehaviour
             DestroyImmediate(contentGrid.GetChild(i).gameObject);
 
         var cards = playerHand.deck;
-        if (titleText) titleText.text = $"Deck ({cards.Count})";
+        if (titleText) titleText.text = $"Equipment ({cards.Count})";
 
         foreach (var data in cards)
         {

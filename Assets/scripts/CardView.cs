@@ -26,6 +26,10 @@ public class CardView : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDrag
     bool selected;
     bool dragging;
 
+    [Header("Playability visual")]
+    public Color unplayableTint = new Color(0.5f, 0.5f, 0.5f, 1f);
+    bool playable = true;
+
     public bool IsSelected => selected;
 
     void Awake()
@@ -68,16 +72,20 @@ public class CardView : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDrag
         rect.SetParent(parent, false);
     }
 
-    void ApplySelectionVisual()
+    void ApplySelectionVisual() => transform.localScale = selected ? homeScale * dragScale : homeScale;
+
+    public void SetPlayable(bool canPlay)
     {
-        transform.localScale = selected ? homeScale * dragScale : homeScale;
-        if (frameImage) frameImage.color = selected ? selectedTint : normalTint;
+        playable = canPlay;
+        if (canvasGroup != null)
+            canvasGroup.alpha = canPlay ? 1f : 0.45f;
     }
 
     public void OnPointerClick(PointerEventData e)
     {
         if (dragging) return;
         if (DragDropManager.Instance == null || !DragDropManager.Instance.CanInteract) return;
+        if (!playable) return;                                    // lol
         selected = !selected;
         ApplySelectionVisual();
     }
@@ -85,6 +93,7 @@ public class CardView : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDrag
     public void OnBeginDrag(PointerEventData e)
     {
         if (DragDropManager.Instance == null || !DragDropManager.Instance.CanInteract) return;
+        if (!playable) return;                                    // AP SYSTEm
         dragging = true;
         canvasGroup.blocksRaycasts = false;
         transform.SetParent(DragDropManager.Instance.dragLayer, false);
