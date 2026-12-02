@@ -19,13 +19,13 @@ public class CombatManager : MonoBehaviour
     public TMP_Text playerHpText;
     public TMP_Text enemyHpText;
     public TMP_Text blockText;
+    public TMP_Text energyText;
     public GameOverUI gameOverUI;
     public TMP_Text stateLabel;
 
-    [Header("Energy")]
-    public int energyMax = 2;
-    public int energy = 2;
-    public TMP_Text energyText;
+    [Header("Status")]
+    public StatusManager playerStatuses;
+    public StatusManager enemyStatuses;
 
     [Header("Enemy")]
     public EnemyController enemy;
@@ -34,11 +34,16 @@ public class CombatManager : MonoBehaviour
     public int playerHP = 30;
     public int playerMaxHP = 30;
 
+    [Header("Energy")]
+    public int energyMax = 2;
+    public int energy = 2;
+
     public CombatState State { get; private set; }
     public int Block { get; private set; }
 
     static readonly Color DamageColor = new Color(0.9f, 0.2f, 0.2f);
     static readonly Color BlockColor = new Color(0.3f, 0.6f, 1f);
+    static readonly Color StatusColor = new Color(0.9f, 0.6f, 0.2f);
 
     void Awake() { Instance = this; }
 
@@ -46,21 +51,20 @@ public class CombatManager : MonoBehaviour
     {
         if (endTurnButton) endTurnButton.onClick.AddListener(OnEndTurnPressed);
         UpdateHpDisplay();
+        UpdateEnergyDisplay();
         StartCoroutine(SetupRoutine());
-    }
-
-    public bool CanAfford(CardData card)
-    {
-        if (card == null) return false;
-        return energy >= card.energyCost;
     }
 
     IEnumerator SetupRoutine()
     {
         SetState(CombatState.Setup);
         if (DragDropManager.Instance) DragDropManager.Instance.CanInteract = false;
+
         playerHand.Initialize();
         if (enemy) enemy.ResetPattern();
+        if (playerStatuses) playerStatuses.ClearAll();
+        if (enemyStatuses) enemyStatuses.ClearAll();
+
         UpdateHpDisplay();
         yield return null;
         StartPlayerTurn();
@@ -72,12 +76,12 @@ public class CombatManager : MonoBehaviour
         if (DragDropManager.Instance) DragDropManager.Instance.CanInteract = true;
         if (endTurnButton) endTurnButton.interactable = true;
         Block = 0;
-        energy = energyMax;                                 
+        energy = energyMax;
         playerHand.ClearHand();
         playerHand.DrawRandom(3);
         UpdateHpDisplay();
-        UpdateEnergyDisplay();                            
-        RefreshCardPlayability();                            
+        UpdateEnergyDisplay();
+        RefreshCardPlayability();
         if (enemy) enemy.UpdateIntentDisplay();
     }
 
@@ -86,8 +90,6 @@ public class CombatManager : MonoBehaviour
         if (State != CombatState.PlayerTurn) return;
         StartCoroutine(ResolvePlayerTurn());
     }
-
-
 
     IEnumerator ResolvePlayerTurn()
     {
@@ -100,7 +102,7 @@ public class CombatManager : MonoBehaviour
         {
             if (card == null) continue;
             if (enemy == null || enemy.currentHP <= 0) break;
-            if (!CanAfford(card.data)) continue;                  // more rail gaurds
+            if (!CanAfford(card.data)) continue;
             playerHand.handViews.Remove(card);
             yield return StartCoroutine(PlayCardSequence(card));
             yield return new WaitForSeconds(0.1f);
@@ -111,21 +113,14 @@ public class CombatManager : MonoBehaviour
 
         if (enemy != null && enemy.currentHP <= 0) { EndCombat(true); yield break; }
 
+        // End of player turn: tick player's own statuses
+        if (playerStatuses) playerStatuses.TickDuration();
+
         yield return StartCoroutine(EnemyTurnRoutine());
 
         if (playerHP <= 0) { EndCombat(false); yield break; }
 
         StartPlayerTurn();
-    }
-    void UpdateEnergyDisplay()
-    {
-        if (energyText) energyText.text = $"{energy} / {energyMax}";
-    }
-
-    void RefreshCardPlayability()
-    {
-        foreach (var c in playerHand.handViews)
-            if (c != null) c.SetPlayable(CanAfford(c.data));
     }
 
     IEnumerator EnemyTurnRoutine()
@@ -140,7 +135,9 @@ public class CombatManager : MonoBehaviour
             yield break;
         }
 
-        int incoming = enemy.CurrentMove.damage;
+        int baseDmg = enemy.CurrentMove.damage;
+        int incoming = CalculateOutgoingDamage(baseDmg, enemyStatuses, playerStatuses);
+
         int absorbed = Mathf.Min(Block, incoming);
         Block -= absorbed;
         incoming -= absorbed;
@@ -154,19 +151,38 @@ public class CombatManager : MonoBehaviour
             SpawnNumber(incoming.ToString(), DamageColor, playerAvatarTransform.position);
         }
 
+        // Optional: apply a status from the enemy's move ((this shi aint configured yet ongod)
+        if (enemy.CurrentMove.appliesStatus && playerStatuses != null)
+        {
+            playerStatuses.Add(enemy.CurrentMove.statusType,
+                               enemy.CurrentMove.statusStacks,
+                               enemy.CurrentMove.statusDuration);
+            SpawnNumber($"{enemy.CurrentMove.statusType} {enemy.CurrentMove.statusStacks}",
+                        StatusColor, playerAvatarTransform.position);
+        }
+
         UpdateHpDisplay();
         yield return new WaitForSeconds(0.8f);
+
+        // End of enemy turn: tick enemy's own statuses
+        if (enemyStatuses) enemyStatuses.TickDuration();
 
         enemy.AdvancePattern();
 
         if (playerHP <= 0) EndCombat(false);
     }
 
+    public bool CanAfford(CardData card)
+    {
+        if (card == null) return false;
+        return energy >= card.energyCost;
+    }
+
     public void PlaySingleCard(CardView card)
     {
         if (State != CombatState.PlayerTurn) return;
         if (!playerHand.handViews.Contains(card)) return;
-        if (!CanAfford(card.data)) return;                    // more safegaurds
+        if (!CanAfford(card.data)) return;
 
         playerHand.handViews.Remove(card);
         StartCoroutine(PlayCardSequenceThenCheckVictory(card));
@@ -192,26 +208,65 @@ public class CombatManager : MonoBehaviour
 
     void ApplyCardEffect(CardData card)
     {
-        energy = Mathf.Max(0, energy - card.energyCost);     //energy stuff i think works
+        energy = Mathf.Max(0, energy - card.energyCost);
 
+        // Base effect by type
         switch (card.cardType)
         {
             case CardType.Attack:
                 if (enemy != null)
-                    enemy.currentHP = Mathf.Max(0, enemy.currentHP - card.value);
-                SpawnNumber(card.value.ToString(), DamageColor, enemyTransform.position);
+                {
+                    int dmg = CalculateOutgoingDamage(card.value, playerStatuses, enemyStatuses);
+                    enemy.currentHP = Mathf.Max(0, enemy.currentHP - dmg);
+                    SpawnNumber(dmg.ToString(), DamageColor, enemyTransform.position);
+                }
                 break;
+
             case CardType.Defend:
                 Block += card.value;
                 SpawnNumber("+" + card.value, BlockColor, playerAvatarTransform.position);
                 break;
+
             case CardType.Special:
-                SpawnNumber("?", Color.gray, playerAvatarTransform.position);
+                // No base effect relies entirely on the status block below
                 break;
         }
+
+        // Optional status layer works on ANY card type
+        if (card.appliesStatus)
+        {
+            StatusManager target = card.statusTargetsEnemy ? enemyStatuses : playerStatuses;
+            Transform targetTransform = card.statusTargetsEnemy ? enemyTransform : playerAvatarTransform;
+
+            if (target != null)
+            {
+                target.Add(card.statusType, card.statusStacks, card.statusDuration);
+                string dur = card.statusDuration < 0 ? "" : $" ({card.statusDuration})";
+                SpawnNumber($"{card.statusType} {card.statusStacks}{dur}", StatusColor, targetTransform.position);
+            }
+        }
+        if (card.drawCards > 0) // TO AVOID ANY WORST CASE SCENARIOSSS
+            playerHand.DrawRandom(card.drawCards);
+
         UpdateHpDisplay();
-        UpdateEnergyDisplay();                             
-        RefreshCardPlayability();                           
+        UpdateEnergyDisplay();
+        RefreshCardPlayability();
+    }
+
+    int CalculateOutgoingDamage(int baseDamage, StatusManager attacker, StatusManager defender)
+    {
+        int dmg = baseDamage;
+        if (attacker != null)
+        {
+            dmg += attacker.GetStacks(StatusType.Strength);
+            dmg -= attacker.GetStacks(StatusType.Weak);
+        }
+        dmg = Mathf.Max(0, dmg);
+
+        if (defender != null)
+            dmg += defender.GetStacks(StatusType.Vulnerable);
+
+        return Mathf.Max(0, dmg);
     }
 
     void EndCombat(bool victory)
@@ -226,14 +281,12 @@ public class CombatManager : MonoBehaviour
     void SpawnNumber(string text, Color color, Vector3 pos)
     {
         if (floatingNumberPrefab == null) return;
-
         Transform parent = numberParent;
         if (parent != null && !parent.gameObject.scene.IsValid())
         {
-            Debug.LogWarning("SpawnNumber: numberParent is a prefab asset. Reassign to ScreenCanvas.");
+            Debug.LogWarning("SpawnNumber: numberParent is a prefab asset.");
             parent = null;
         }
-
         var fn = Instantiate(floatingNumberPrefab, parent);
         fn.Show(text, color, pos);
     }
@@ -244,6 +297,17 @@ public class CombatManager : MonoBehaviour
         if (enemyHpText && enemy != null)
             enemyHpText.text = $"{enemy.currentHP} / {enemy.maxHP}";
         if (blockText) blockText.text = Block > 0 ? $"Block: {Block}" : "";
+    }
+
+    void UpdateEnergyDisplay()
+    {
+        if (energyText) energyText.text = $"{energy} / {energyMax}";
+    }
+
+    void RefreshCardPlayability()
+    {
+        foreach (var c in playerHand.handViews)
+            if (c != null) c.SetPlayable(CanAfford(c.data));
     }
 
     Vector3 GetFocusWorldPos()

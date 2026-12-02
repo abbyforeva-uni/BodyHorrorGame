@@ -7,7 +7,14 @@ public class EnemyMove
 {
     public string name = "Attack";
     public int damage = 5;
+
+    public bool appliesStatus = false;
+    public StatusType statusType = StatusType.Weak;
+    public int statusStacks = 1;
+    public int statusDuration = 1;
 }
+
+
 
 public class EnemyController : MonoBehaviour
 {

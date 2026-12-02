@@ -15,8 +15,14 @@ MonoBehaviour:
   cardName: Special
   cardType: 2
   value: 1
-  energyCost: 2
+  energyCost: 0
   valueColor: {r: 0.5803922, g: 0, b: 0.8274511, a: 1}
-  description: Special effect
-  cardArt: {fileID: 21300000, guid: 59b66cce7f39ffc48a4fc93a4d8176b7, type: 3}
+  description: Apply 1 Weak
+  cardArt: {fileID: 21300000, guid: 12ccc50e225e50f4e9656cfa127723f3, type: 3}
   cardFrame: {fileID: 21300000, guid: 845ff4cb64f4ac6439353232bb74dd8b, type: 3}
+  appliesStatus: 1
+  statusTargetsEnemy: 1
+  statusType: 1
+  statusStacks: 2
+  statusDuration: 1
+  drawCards: 0
