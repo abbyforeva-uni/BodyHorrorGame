@@ -44,9 +44,16 @@ public class DeckViewer : MonoBehaviour
             CardView view = Instantiate(cardDisplayPrefab, contentGrid);
             view.Setup(data);
             view.enabled = false;
-
             CanvasGroup cg = view.GetComponent<CanvasGroup>();
             if (cg) { cg.interactable = false; cg.blocksRaycasts = false; }
+
+            if (data.isSpoiled)
+            {
+                var label = view.transform.Find("SpoiledLabel");
+                if (label != null) label.gameObject.SetActive(true);
+            }
+
         }
+
     }
 }

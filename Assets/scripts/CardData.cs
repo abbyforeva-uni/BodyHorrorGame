@@ -11,7 +11,7 @@ public class CardData : ScriptableObject
     public int energyCost = 1;                         // Energy system (i cant believe it worked first try good shi abby)
     public bool isSpoiled = false;
     public Color valueColor = Color.red;
-    public string description = "";
+    [TextArea(3, 10)] public string description = "";
     public Sprite cardArt;
     public Sprite cardFrame;
 

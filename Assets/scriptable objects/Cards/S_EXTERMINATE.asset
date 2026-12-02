@@ -10,20 +10,22 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d961ff19083bfe04bb81d9984befa62d, type: 3}
-  m_Name: S_CupGreed
+  m_Name: S_EXTERMINATE
   m_EditorClassIdentifier: Assembly-CSharp::CardData
-  cardName: Cup o' Greed
+  cardName: EXTERMINATION
   cardType: 0
-  value: 1
+  value: 15
   energyCost: 0
   isSpoiled: 1
-  valueColor: {r: 0.5803922, g: 0, b: 0.8274511, a: 1}
-  description: Draw 2 cards and deal 1 damage
-  cardArt: {fileID: 21300000, guid: 06c51710a5697c3468e4cdd1960948e4, type: 3}
+  valueColor: {r: 0.6980392, g: 0.1333333, b: 0.1333333, a: 1}
+  description: 'Deal 15 Damage,
+
+    gain 2 week for 2 turns'
+  cardArt: {fileID: 21300000, guid: 2a21ac2b8e71ec3478368e478074be52, type: 3}
   cardFrame: {fileID: 21300000, guid: 845ff4cb64f4ac6439353232bb74dd8b, type: 3}
-  appliesStatus: 0
+  appliesStatus: 1
   statusTargetsEnemy: 0
-  statusType: 0
-  statusStacks: 1
-  statusDuration: -1
-  drawCards: 2
+  statusType: 1
+  statusStacks: 2
+  statusDuration: 2
+  drawCards: 0

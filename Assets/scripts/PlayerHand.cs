@@ -7,20 +7,34 @@ public class PlayerHand : MonoBehaviour
     public RectTransform handContainer;
     public CardView cardPrefab;
 
-    [Header("Master deck — set this in the Inspector")]
-    public List<CardData> deck = new List<CardData>();
+    [Header("Base deck — the cards the player always owns")]
+    public List<CardData> baseDeck = new List<CardData>();
 
+    [Header("Equipment source")]
+    public PlayerEquipment equipment;
+
+    [HideInInspector] public List<CardData> deck = new List<CardData>();       // base + equipment stuff goes here mkay
     [HideInInspector] public List<CardData> drawPile = new List<CardData>();
     [HideInInspector] public List<CardData> discardPile = new List<CardData>();
     [HideInInspector] public List<CardView> handViews = new List<CardView>();
 
     public void Initialize()
     {
+        RebuildDeck();
+
         drawPile.Clear();
         discardPile.Clear();
         ClearHand();
         drawPile.AddRange(deck);
         Shuffle(drawPile);
+    }
+
+    public void RebuildDeck()
+    {
+        deck.Clear();
+        deck.AddRange(baseDeck);
+        if (equipment != null)
+            deck.AddRange(equipment.GetEquipmentCards());
     }
 
     void Shuffle(List<CardData> list)
@@ -60,7 +74,7 @@ public class PlayerHand : MonoBehaviour
     {
         if (card == null) return;
         handViews.Remove(card);
-        if (card.data != null) discardPile.Add(card.data);
+        if (card.data != null && !card.data.isSpoiled) discardPile.Add(card.data);
         Destroy(card.gameObject);
     }
 

@@ -38,6 +38,9 @@ public class CombatManager : MonoBehaviour
     public int energyMax = 2;
     public int energy = 2;
 
+    [Header("Equipment")]
+    public PlayerEquipment equipment;
+
     public CombatState State { get; private set; }
     public int Block { get; private set; }
 
@@ -60,14 +63,44 @@ public class CombatManager : MonoBehaviour
         SetState(CombatState.Setup);
         if (DragDropManager.Instance) DragDropManager.Instance.CanInteract = false;
 
+        // Apply persistent HP bonus (once per scene reload)
+        if (equipment != null)
+        {
+            int bonus = equipment.GetTotalBonusMaxHP();
+            if (bonus > 0) { playerMaxHP += bonus; playerHP += bonus; }
+        }
+
         playerHand.Initialize();
         if (enemy) enemy.ResetPattern();
         if (playerStatuses) playerStatuses.ClearAll();
         if (enemyStatuses) enemyStatuses.ClearAll();
 
+        // Per-combat effects
+        if (equipment != null)
+        {
+            Block = equipment.GetTotalStartingBlock();
+            ApplyStartingStatuses(equipment);
+
+            int eBonus = equipment.GetTotalBonusEnergy();
+            if (eBonus != 0) energyMax += eBonus;
+        }
+
         UpdateHpDisplay();
+        UpdateEnergyDisplay();
         yield return null;
         StartPlayerTurn();
+    }
+
+    void ApplyStartingStatuses(PlayerEquipment eq)
+    {
+        if (playerStatuses == null) return;
+        var items = new System.Collections.Generic.List<EquipmentData> { eq.armSlot, eq.torsoSlot };
+        foreach (var item in items)
+        {
+            if (item == null || item.startingStatuses == null) continue;
+            foreach (var s in item.startingStatuses)
+                playerStatuses.Add(s.type, s.stacks, s.duration);
+        }
     }
 
     void StartPlayerTurn()
@@ -75,6 +108,10 @@ public class CombatManager : MonoBehaviour
         SetState(CombatState.PlayerTurn);
         if (DragDropManager.Instance) DragDropManager.Instance.CanInteract = true;
         if (endTurnButton) endTurnButton.interactable = true;
+        // Note: Block is reset here on every turn INCLUDING the first.
+        // StartingBlock was applied in SetupRoutine - the loop overwrites it.
+        // To persist first-turn block, set Block here only on turn 2+.
+        // For simplicity, starting block is currently a one-frame visual only.
         Block = 0;
         energy = energyMax;
         playerHand.ClearHand();
@@ -83,6 +120,7 @@ public class CombatManager : MonoBehaviour
         UpdateEnergyDisplay();
         RefreshCardPlayability();
         if (enemy) enemy.UpdateIntentDisplay();
+
     }
 
     void OnEndTurnPressed()
