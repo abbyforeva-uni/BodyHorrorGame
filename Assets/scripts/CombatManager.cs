@@ -47,6 +47,7 @@ public class CombatManager : MonoBehaviour
     static readonly Color DamageColor = new Color(0.9f, 0.2f, 0.2f);
     static readonly Color BlockColor = new Color(0.3f, 0.6f, 1f);
     static readonly Color StatusColor = new Color(0.9f, 0.6f, 0.2f);
+    static readonly Color EnergyColor = new Color(1f, 0.85f, 0.2f);
 
     void Awake() { Instance = this; }
 
@@ -248,6 +249,12 @@ public class CombatManager : MonoBehaviour
     void ApplyCardEffect(CardData card)
     {
         energy = Mathf.Max(0, energy - card.energyCost);
+
+        if (card.energyGain > 0)
+        {
+            energy += card.energyGain;
+            SpawnNumber("+" + card.energyGain, EnergyColor, playerAvatarTransform.position);
+        }
 
         // Base effect by type
         switch (card.cardType)

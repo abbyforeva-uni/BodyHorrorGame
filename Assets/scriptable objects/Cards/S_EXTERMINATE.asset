@@ -12,20 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d961ff19083bfe04bb81d9984befa62d, type: 3}
   m_Name: S_EXTERMINATE
   m_EditorClassIdentifier: Assembly-CSharp::CardData
-  cardName: EXTERMINATION
-  cardType: 0
-  value: 15
-  energyCost: 0
-  isSpoiled: 1
-  valueColor: {r: 0.6980392, g: 0.1333333, b: 0.1333333, a: 1}
-  description: 'Deal 15 Damage,
+  cardName: Exterminate
+  description: 'Deal 15 Damage
+
+    Draw 2 cards
 
     gain 2 week for 2 turns'
-  cardArt: {fileID: 21300000, guid: 2a21ac2b8e71ec3478368e478074be52, type: 3}
+  cardType: 0
+  energyCost: 2
+  value: 15
+  valueColor: {r: 0.6980392, g: 0.1333333, b: 0.1333333, a: 1}
+  cardArt: {fileID: 21300000, guid: 6ccaae56b65b42448b8927d8f240f093, type: 3}
   cardFrame: {fileID: 21300000, guid: 845ff4cb64f4ac6439353232bb74dd8b, type: 3}
+  isSpoiled: 1
   appliesStatus: 1
   statusTargetsEnemy: 0
   statusType: 1
   statusStacks: 2
   statusDuration: 2
-  drawCards: 0
+  drawCards: 2
+  energyGain: 0

@@ -22,7 +22,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 10d0dbe0a2816244981946e9165f95cf, type: 2}
   - {fileID: 11400000, guid: 1ea917bb24d66194484c3c4294f2bbe8, type: 2}
   - {fileID: 11400000, guid: 1ea917bb24d66194484c3c4294f2bbe8, type: 2}
-  bonusEnergy: 1
+  bonusEnergy: 0
   startingBlock: 0
   startingStatuses:
   - type: 0
