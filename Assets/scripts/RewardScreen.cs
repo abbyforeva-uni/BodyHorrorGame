@@ -36,16 +36,30 @@ public class RewardScreen : MonoBehaviour
 
     void PickRewards()
     {
-        // Create a temporary list to draw from so we don't pick the same item twice
-        var pool = new List<EquipmentData>(equipmentPool);
+        // Create a temporary list to draw from
+        var pool = new List<EquipmentData>();
 
+        // Filter the pool: Don't add items the player already has equipped
+        foreach (var eq in equipmentPool)
+        {
+            if (RunState.Instance != null)
+            {
+                // If the item is in the Arm slot OR Torso slot, skip it
+                if (eq == RunState.Instance.armEquipment || eq == RunState.Instance.torsoEquipment)
+                    continue;
+            }
+            pool.Add(eq);
+        }
+
+        // Pick Reward 1
         if (pool.Count > 0)
         {
             int i1 = Random.Range(0, pool.Count);
             reward1 = pool[i1];
-            pool.RemoveAt(i1);
+            pool.RemoveAt(i1); // Remove it so we don't pick it again for Reward 2
         }
 
+        // Pick Reward 2
         if (pool.Count > 0)
         {
             int i2 = Random.Range(0, pool.Count);

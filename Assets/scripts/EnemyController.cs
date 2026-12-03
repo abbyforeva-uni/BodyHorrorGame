@@ -10,6 +10,7 @@ public class EnemyMove
     public int damage = 5;
     public int blockGain = 0;
     public bool appliesStatus = false;
+    public bool statusTargetsSelf = false;
     public StatusType statusType = StatusType.Weak;
     public int statusStacks = 1;
     public int statusDuration = 1;

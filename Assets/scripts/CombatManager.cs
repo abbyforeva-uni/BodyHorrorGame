@@ -76,13 +76,13 @@ public class CombatManager : MonoBehaviour
         if (DragDropManager.Instance) DragDropManager.Instance.CanInteract = false;
 
         playerHand.Initialize();
-
+        
         // --- ENEMY LOADING LOGIC ---
         if (enemy != null)
         {
             int node = 0;
             if (RunState.Instance != null) node = RunState.Instance.currentMapNode;
-
+            
             if (enemiesByNode != null && enemiesByNode.Count > 0)
             {
                 // Clamp prevents errors if we run out of nodes
@@ -215,7 +215,7 @@ public class CombatManager : MonoBehaviour
         if (enemy == null || enemy.CurrentMove == null)
         {
             enemy?.AdvancePattern();
-            yield break; // Just break, ResolvePlayerTurn will start the next turn
+            yield break;
         }
 
         // 1. RESET ENEMY BLOCK
@@ -243,10 +243,25 @@ public class CombatManager : MonoBehaviour
             SpawnNumber(dmg.ToString(), DamageColor, playerAvatarTransform.position);
         }
 
-        if (enemy.CurrentMove.appliesStatus && playerStatuses != null)
+        // 4. APPLY STATUS (CHECKS IF IT TARGETS SELF OR PLAYER)
+        if (enemy.CurrentMove.appliesStatus)
         {
-            playerStatuses.Add(enemy.CurrentMove.statusType, enemy.CurrentMove.statusStacks, enemy.CurrentMove.statusDuration);
-            SpawnNumber($"{enemy.CurrentMove.statusType} {enemy.CurrentMove.statusStacks}", StatusColor, playerAvatarTransform.position);
+            if (enemy.CurrentMove.statusTargetsSelf)
+            {
+                if (enemyStatuses != null)
+                {
+                    enemyStatuses.Add(enemy.CurrentMove.statusType, enemy.CurrentMove.statusStacks, enemy.CurrentMove.statusDuration);
+                    SpawnNumber($"{enemy.CurrentMove.statusType} {enemy.CurrentMove.statusStacks}", StatusColor, enemyTransform.position);
+                }
+            }
+            else
+            {
+                if (playerStatuses != null)
+                {
+                    playerStatuses.Add(enemy.CurrentMove.statusType, enemy.CurrentMove.statusStacks, enemy.CurrentMove.statusDuration);
+                    SpawnNumber($"{enemy.CurrentMove.statusType} {enemy.CurrentMove.statusStacks}", StatusColor, playerAvatarTransform.position);
+                }
+            }
         }
 
         UpdateHpDisplay();
