@@ -39,7 +39,7 @@ public class GameOverUI : MonoBehaviour
                 RunState.Instance.currentMapNode++;
                 RunState.Instance.nodesCompleted++;
             }
-            SceneFlow.LoadMap();
+            SceneFlow.LoadReward(); 
         }
         else
         {

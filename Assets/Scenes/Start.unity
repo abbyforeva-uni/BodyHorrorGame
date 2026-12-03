@@ -1349,8 +1349,8 @@ MonoBehaviour:
   armEquipment: {fileID: 0}
   torsoEquipment: {fileID: 0}
   baseDeck: []
-  currentMapNode: 1
-  nodesCompleted: 1
+  currentMapNode: 0
+  nodesCompleted: 0
 --- !u!4 &1777449286
 Transform:
   m_ObjectHideFlags: 0
