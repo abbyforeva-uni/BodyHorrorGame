@@ -1062,7 +1062,6 @@ GameObject:
   - component: {fileID: 204007547}
   - component: {fileID: 204007546}
   - component: {fileID: 204007548}
-  - component: {fileID: 204007549}
   m_Layer: 0
   m_Name: CombatManager
   m_TagString: Untagged
@@ -1101,7 +1100,6 @@ MonoBehaviour:
   playerMaxHP: 20
   energyMax: 2
   energy: 2
-  equipment: {fileID: 204007549}
 --- !u!4 &204007547
 Transform:
   m_ObjectHideFlags: 0
@@ -1131,16 +1129,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHand
   handContainer: {fileID: 217986667}
   cardPrefab: {fileID: 6884515829786970350, guid: 425471b2c7744534e935d9faf17828b4, type: 3}
-  baseDeck:
-  - {fileID: 11400000, guid: 583520258c000d54ea56e37e1e64614b, type: 2}
-  - {fileID: 11400000, guid: 9bd2dbe1b1fac6343894add9bbdd782e, type: 2}
-  - {fileID: 11400000, guid: 9bd2dbe1b1fac6343894add9bbdd782e, type: 2}
-  - {fileID: 11400000, guid: 836f216b35272f943987e31743b0e585, type: 2}
-  - {fileID: 11400000, guid: 47cb5b17e0e9aac4fa350de24b80b6e6, type: 2}
-  - {fileID: 11400000, guid: 5fdf0ccb4a2d1bd4b9552077fbd15a0b, type: 2}
-  - {fileID: 11400000, guid: 7af8d8e7c62c8f747bcfe6e1604c2053, type: 2}
-  - {fileID: 11400000, guid: 697933930ddf40b4991202ef9835481c, type: 2}
-  equipment: {fileID: 204007549}
   deck:
   - {fileID: 11400000, guid: 583520258c000d54ea56e37e1e64614b, type: 2}
   - {fileID: 11400000, guid: 583520258c000d54ea56e37e1e64614b, type: 2}
@@ -1153,20 +1141,6 @@ MonoBehaviour:
   drawPile: []
   discardPile: []
   handViews: []
---- !u!114 &204007549
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 204007545}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 26153130fb9fab143b5b2e05b0b41409, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerEquipment
-  armSlot: {fileID: 11400000, guid: fa068b55ec64bd84dbf8118cc1415e72, type: 2}
-  torsoSlot: {fileID: 11400000, guid: 282d762a6563027469823d686c22d60f, type: 2}
 --- !u!1 &217986666
 GameObject:
   m_ObjectHideFlags: 0
@@ -4186,7 +4160,7 @@ RectTransform:
   m_GameObject: {fileID: 662798093}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.5999999, y: 1.5999999, z: 1.5999999}
+  m_LocalScale: {x: 1.14, y: 1.14, z: 1.14}
   m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 2115690541}
@@ -4195,8 +4169,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 35.11502, y: -56.16001}
-  m_SizeDelta: {x: -302.22998, y: -359.91998}
+  m_AnchoredPosition: {x: -3.1149902, y: 18.064941}
+  m_SizeDelta: {x: -302.22998, y: -3.8699493}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &662798095
 MonoBehaviour:
@@ -4211,7 +4185,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameOverUI
   titleText: {fileID: 2055825197}
-  restartButton: {fileID: 2115690542}
+  actionButton: {fileID: 2115690542}
+  actionLabel: {fileID: 0}
 --- !u!114 &662798096
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7547,7 +7522,7 @@ RectTransform:
   m_GameObject: {fileID: 1759509441}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 6.8, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2115690541}
@@ -7577,7 +7552,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 
+  m_text: ActionField
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -7853,7 +7828,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 95c69b1285e120240aa41a91cb92445c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EquipmentViewer
-  equipment: {fileID: 204007549}
   armIcon: {fileID: 1597454031}
   torsoIcon: {fileID: 679626379}
   armName: {fileID: 2032624993}
@@ -8912,8 +8886,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -0.24, y: 21.15}
-  m_SizeDelta: {x: 200, y: 50}
+  m_AnchoredPosition: {x: -32, y: 161}
+  m_SizeDelta: {x: 721.9616, y: 162.7437}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2055825197
 MonoBehaviour:
@@ -9213,8 +9187,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 160, y: 30}
+  m_AnchoredPosition: {x: 29.2298, y: 67.85511}
+  m_SizeDelta: {x: 1634.0184, y: 946.5639}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2115690542
 MonoBehaviour:

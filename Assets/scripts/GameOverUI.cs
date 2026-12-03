@@ -1,37 +1,50 @@
 using TMPro;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class GameOverUI : MonoBehaviour
 {
     public TMP_Text titleText;
-    public Button restartButton;
+    public Button actionButton;
+    public TMP_Text actionLabel;
 
-    public void Show(bool victory)
+    bool victory;
+
+    public void Show(bool win)
     {
+        victory = win;
         gameObject.SetActive(true);
 
-        if (titleText == null) titleText = GetComponentInChildren<TMP_Text>();
-        if (restartButton == null) restartButton = GetComponentInChildren<Button>();
-
-        if (restartButton)
+        if (actionButton)
         {
-            restartButton.onClick.RemoveAllListeners();
-            restartButton.onClick.AddListener(Restart);
+            actionButton.onClick.RemoveAllListeners();
+            actionButton.onClick.AddListener(OnAction);
         }
 
         if (titleText)
         {
-            titleText.text = victory ? "Victory" : "Game Over";
-            titleText.color = victory
-                ? new Color(1f, 0.9f, 0.3f)
-                : new Color(0.9f, 0.2f, 0.2f);
+            titleText.text = win ? "Victory" : "Game Over";
+            titleText.color = win ? new Color(1f, 0.9f, 0.3f) : new Color(0.9f, 0.2f, 0.2f);
         }
+        if (actionLabel)
+            actionLabel.text = win ? "Continue" : "Return to Start";
     }
 
-    void Restart()
+    void OnAction()
     {
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        if (victory)
+        {
+            if (RunState.Instance != null)
+            {
+                RunState.Instance.currentMapNode++;
+                RunState.Instance.nodesCompleted++;
+            }
+            SceneFlow.LoadMap();
+        }
+        else
+        {
+            if (RunState.Instance != null) RunState.Instance.ResetForNewRun();
+            SceneFlow.LoadStart();
+        }
     }
 }

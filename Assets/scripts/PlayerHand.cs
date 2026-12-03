@@ -7,13 +7,7 @@ public class PlayerHand : MonoBehaviour
     public RectTransform handContainer;
     public CardView cardPrefab;
 
-    [Header("Base deck — the cards the player always owns")]
-    public List<CardData> baseDeck = new List<CardData>();
-
-    [Header("Equipment source")]
-    public PlayerEquipment equipment;
-
-    [HideInInspector] public List<CardData> deck = new List<CardData>();       // base + equipment stuff goes here mkay
+    [HideInInspector] public List<CardData> deck = new List<CardData>();
     [HideInInspector] public List<CardData> drawPile = new List<CardData>();
     [HideInInspector] public List<CardData> discardPile = new List<CardData>();
     [HideInInspector] public List<CardView> handViews = new List<CardView>();
@@ -21,7 +15,6 @@ public class PlayerHand : MonoBehaviour
     public void Initialize()
     {
         RebuildDeck();
-
         drawPile.Clear();
         discardPile.Clear();
         ClearHand();
@@ -32,9 +25,8 @@ public class PlayerHand : MonoBehaviour
     public void RebuildDeck()
     {
         deck.Clear();
-        deck.AddRange(baseDeck);
-        if (equipment != null)
-            deck.AddRange(equipment.GetEquipmentCards());
+        if (RunState.Instance != null)
+            deck.AddRange(RunState.Instance.GetEffectiveDeck());
     }
 
     void Shuffle(List<CardData> list)
@@ -52,17 +44,28 @@ public class PlayerHand : MonoBehaviour
 
         for (int i = 0; i < count; i++)
         {
+            // 1. Check if we need to reshuffle
             if (drawPile.Count == 0)
             {
-                if (discardPile.Count == 0) break;
+                if (discardPile.Count == 0)
+                {
+                    // Both piles are empty (probably all cards are spoiled or in hand)
+                    Debug.Log("Cannot draw: Both Draw and Discard piles are empty.");
+                    break;
+                }
+
+                // Move discard to draw, clear discard, shuffle
+                Debug.Log($"Reshuffling {discardPile.Count} cards from Discard into Draw Pile.");
                 drawPile.AddRange(discardPile);
                 discardPile.Clear();
                 Shuffle(drawPile);
             }
 
+            // 2. Draw the top card (index 0)
             CardData data = drawPile[0];
             drawPile.RemoveAt(0);
 
+            // 3. Spawn visual card
             CardView view = Instantiate(cardPrefab, handContainer);
             view.Setup(data);
             view.SetHome(handContainer);
@@ -74,15 +77,17 @@ public class PlayerHand : MonoBehaviour
     {
         if (card == null) return;
         handViews.Remove(card);
-        if (card.data != null && !card.data.isSpoiled) discardPile.Add(card.data);
+        // Spoiled cards disappear. Normal cards go to discard.
+        if (card.data != null && !card.data.isSpoiled)
+            discardPile.Add(card.data);
+
         Destroy(card.gameObject);
     }
 
     public List<CardView> GetSelectedCards()
     {
         var list = new List<CardView>();
-        foreach (var c in handViews)
-            if (c != null && c.IsSelected) list.Add(c);
+        foreach (var c in handViews) if (c != null && c.IsSelected) list.Add(c);
         return list;
     }
 
@@ -94,8 +99,7 @@ public class PlayerHand : MonoBehaviour
 
     public void ClearHand()
     {
-        foreach (var c in handViews)
-            if (c) Destroy(c.gameObject);
+        foreach (var c in handViews) if (c) Destroy(c.gameObject);
         handViews.Clear();
     }
 }

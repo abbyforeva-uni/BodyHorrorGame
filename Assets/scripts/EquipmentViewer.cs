@@ -4,10 +4,6 @@ using UnityEngine.UI;
 
 public class EquipmentViewer : MonoBehaviour
 {
-    public static EquipmentViewer Instance { get; private set; }
-
-    [Header("Wiring")]
-    public PlayerEquipment equipment;
     public Image armIcon;
     public Image torsoIcon;
     public TMP_Text armName;
@@ -18,7 +14,6 @@ public class EquipmentViewer : MonoBehaviour
 
     void Awake()
     {
-        Instance = this;
         if (closeButton) closeButton.onClick.AddListener(Close);
     }
 
@@ -28,8 +23,9 @@ public class EquipmentViewer : MonoBehaviour
 
     void Refresh()
     {
-        Fill(equipment.armSlot, armIcon, armName, armDesc, "Arm — Empty");
-        Fill(equipment.torsoSlot, torsoIcon, torsoName, torsoDesc, "Torso — Empty");
+        if (RunState.Instance == null) return;
+        Fill(RunState.Instance.armEquipment, armIcon, armName, armDesc, "Arm — Empty");
+        Fill(RunState.Instance.torsoEquipment, torsoIcon, torsoName, torsoDesc, "Torso — Empty");
     }
 
     void Fill(EquipmentData data, Image icon, TMP_Text nameLabel, TMP_Text desc, string emptyLabel)
