@@ -34,6 +34,9 @@ public class CombatManager : MonoBehaviour
     public int playerHP = 30;
     public int playerMaxHP = 30;
 
+    [Header("Rules")]
+    public int cardsDrawnPerTurn = 3;
+
     [Header("Energy")]
     public int energyMax = 2;
     public int energy = 2;
@@ -129,9 +132,15 @@ public class CombatManager : MonoBehaviour
         if (firstTurnCompleted) Block = 0;
         firstTurnCompleted = true;
 
+        playerHand.ClearHand();
+
+        // Draw 4 on the very first turn, 3 on all others
+        int drawAmount = (RunState.Instance.nodesCompleted == 0) ? 4 : cardsDrawnPerTurn;
+        playerHand.DrawRandom(drawAmount);
+
         energy = energyMax;
         playerHand.ClearHand();
-        playerHand.DrawRandom(3);
+        playerHand.DrawRandom(cardsDrawnPerTurn);
         UpdateHpDisplay();
         UpdateEnergyDisplay();
         RefreshCardPlayability();
