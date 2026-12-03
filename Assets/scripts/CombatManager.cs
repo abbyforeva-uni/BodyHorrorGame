@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -29,6 +30,7 @@ public class CombatManager : MonoBehaviour
 
     [Header("Enemy")]
     public EnemyController enemy;
+    public List<EnemyData> enemiesByNode;
 
     [Header("Player (seeded from RunState at Start)")]
     public int playerHP = 30;
@@ -40,6 +42,8 @@ public class CombatManager : MonoBehaviour
     [Header("Energy")]
     public int energyMax = 2;
     public int energy = 2;
+
+
 
     public CombatState State { get; private set; }
     public int Block { get; private set; }
@@ -72,7 +76,28 @@ public class CombatManager : MonoBehaviour
         if (DragDropManager.Instance) DragDropManager.Instance.CanInteract = false;
 
         playerHand.Initialize();
-        if (enemy) enemy.ResetPattern();
+
+        // --- ENEMY LOADING LOGIC ---
+        if (enemy != null)
+        {
+            int node = 0;
+            if (RunState.Instance != null) node = RunState.Instance.currentMapNode;
+
+            if (enemiesByNode != null && enemiesByNode.Count > 0)
+            {
+                // Clamp prevents errors if we run out of nodes
+                int safeIndex = Mathf.Clamp(node, 0, enemiesByNode.Count - 1);
+                enemy.Initialize(enemiesByNode[safeIndex]);
+                Debug.Log($"<color=green>[COMBAT]</color> Loaded enemy for Node {safeIndex}");
+            }
+            else
+            {
+                enemy.ResetPattern(); // Fallback
+                Debug.LogWarning("[COMBAT] Enemies By Node list is empty! Using placeholder.");
+            }
+        }
+        // ---------------------------
+
         if (playerStatuses) playerStatuses.ClearAll();
         if (enemyStatuses) enemyStatuses.ClearAll();
 
@@ -126,27 +151,21 @@ public class CombatManager : MonoBehaviour
         SetState(CombatState.PlayerTurn);
         if (DragDropManager.Instance) DragDropManager.Instance.CanInteract = true;
         if (endTurnButton) endTurnButton.interactable = true;
-        // Block: only clear on turn 2+. First turn keeps equipment starting block.
-        if (energy != energyMax || State != CombatState.PlayerTurn) { /* no-op */ }
-        // Simpler: track if this is first turn via a bool
+
         if (firstTurnCompleted) Block = 0;
         firstTurnCompleted = true;
 
-        playerHand.ClearHand();
-
-        // Draw 4 on the very first turn, 3 on all others
-        int drawAmount = (RunState.Instance.nodesCompleted == 0) ? 4 : cardsDrawnPerTurn;
-        playerHand.DrawRandom(drawAmount);
-
         energy = energyMax;
         playerHand.ClearHand();
-        playerHand.DrawRandom(cardsDrawnPerTurn);
+
+        // ONLY ONE DRAW CALL HERE
+        playerHand.DrawRandom(3);
+
         UpdateHpDisplay();
         UpdateEnergyDisplay();
         RefreshCardPlayability();
         if (enemy) enemy.UpdateIntentDisplay();
     }
-
     bool firstTurnCompleted = false;
 
     void OnEndTurnPressed()
@@ -178,9 +197,13 @@ public class CombatManager : MonoBehaviour
         if (enemy != null && enemy.currentHP <= 0) { EndCombat(true); yield break; }
 
         if (playerStatuses) playerStatuses.TickDuration();
+
+        // 4. Run Enemy Turn
         yield return StartCoroutine(EnemyTurnRoutine());
+
         if (playerHP <= 0) { EndCombat(false); yield break; }
 
+        // 5. Start Player Turn (ONLY CALLED HERE)
         StartPlayerTurn();
     }
 
@@ -192,10 +215,22 @@ public class CombatManager : MonoBehaviour
         if (enemy == null || enemy.CurrentMove == null)
         {
             enemy?.AdvancePattern();
-            StartPlayerTurn();
-            yield break;
+            yield break; // Just break, ResolvePlayerTurn will start the next turn
         }
 
+        // 1. RESET ENEMY BLOCK
+        enemy.currentBlock = 0;
+
+        // 2. APPLY DEFEND
+        if (enemy.CurrentMove.blockGain > 0)
+        {
+            enemy.currentBlock += enemy.CurrentMove.blockGain;
+            enemy.UpdateBlockDisplay();
+            SpawnNumber("+" + enemy.CurrentMove.blockGain, BlockColor, enemyTransform.position);
+            yield return new WaitForSeconds(0.4f);
+        }
+
+        // 3. DEAL DAMAGE
         int dmg = CalculateOutgoingDamage(enemy.CurrentMove.damage, enemyStatuses, playerStatuses);
         int absorbed = Mathf.Min(Block, dmg);
         Block -= absorbed;
@@ -267,8 +302,21 @@ public class CombatManager : MonoBehaviour
                 if (enemy != null)
                 {
                     int dmg = CalculateOutgoingDamage(card.value, playerStatuses, enemyStatuses);
-                    enemy.currentHP = Mathf.Max(0, enemy.currentHP - dmg);
-                    SpawnNumber(dmg.ToString(), DamageColor, enemyTransform.position);
+
+                    // NEW: Absorb damage with enemy block
+                    int absorbed = Mathf.Min(enemy.currentBlock, dmg);
+                    enemy.currentBlock -= absorbed;
+                    dmg -= absorbed;
+                    enemy.UpdateBlockDisplay();
+
+                    if (absorbed > 0)
+                        SpawnNumber("-" + absorbed, BlockColor, enemyTransform.position);
+
+                    if (dmg > 0)
+                    {
+                        enemy.currentHP = Mathf.Max(0, enemy.currentHP - dmg);
+                        SpawnNumber(dmg.ToString(), DamageColor, enemyTransform.position);
+                    }
                 }
                 break;
             case CardType.Defend:

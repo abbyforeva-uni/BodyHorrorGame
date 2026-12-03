@@ -27,4 +27,4 @@ MonoBehaviour:
   startingStatuses:
   - type: 1
     stacks: 1
-    duration: -1
+    duration: 2

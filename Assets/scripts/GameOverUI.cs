@@ -37,9 +37,9 @@ public class GameOverUI : MonoBehaviour
             if (RunState.Instance != null)
             {
                 RunState.Instance.currentMapNode++;
-                RunState.Instance.nodesCompleted++;
+                Debug.Log($"<color=green>[VICTORY]</color> Node incremented to: {RunState.Instance.currentMapNode}");
             }
-            SceneFlow.LoadReward(); 
+            SceneFlow.LoadReward();
         }
         else
         {

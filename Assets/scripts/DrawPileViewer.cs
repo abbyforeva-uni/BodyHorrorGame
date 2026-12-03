@@ -6,7 +6,7 @@ public class DrawPileViewer : MonoBehaviour
 {
     public static DrawPileViewer Instance { get; private set; }
 
-    [Header("Wiring")]
+    [Header("Wiring (Leave empty to auto-find)")]
     public PlayerHand playerHand;
     public RectTransform contentGrid;
     public CardView cardDisplayPrefab;
@@ -17,21 +17,23 @@ public class DrawPileViewer : MonoBehaviour
     {
         Instance = this;
         if (closeButton) closeButton.onClick.AddListener(Close);
+
+        if (playerHand == null) playerHand = FindObjectOfType<PlayerHand>();
+        if (contentGrid == null) contentGrid = transform.Find("ScrollView/Viewport/Content")?.GetComponent<RectTransform>();
     }
 
-    void OnEnable()
-    {
-        Refresh();
-    }
+    void OnEnable() { Refresh(); }
 
-    public void Close()
-    {
-        gameObject.SetActive(false);
-    }
+    public void Close() { gameObject.SetActive(false); }
 
     void Refresh()
     {
-        if (contentGrid == null || playerHand == null) return;
+        if (playerHand == null) playerHand = FindObjectOfType<PlayerHand>();
+        if (contentGrid == null)
+        {
+            Debug.LogError("DrawPileViewer: Content Grid is not assigned and could not be found!");
+            return;
+        }
 
         for (int i = contentGrid.childCount - 1; i >= 0; i--)
             DestroyImmediate(contentGrid.GetChild(i).gameObject);

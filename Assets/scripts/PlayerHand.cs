@@ -18,8 +18,12 @@ public class PlayerHand : MonoBehaviour
         drawPile.Clear();
         discardPile.Clear();
         ClearHand();
+
+        // Copy deck to draw pile
         drawPile.AddRange(deck);
         Shuffle(drawPile);
+
+        Debug.Log($"<color=green>[INIT]</color> Draw Pile: {drawPile.Count}, Discard: {discardPile.Count}, Hand: {handViews.Count}");
     }
 
     public void RebuildDeck()
@@ -44,44 +48,57 @@ public class PlayerHand : MonoBehaviour
 
         for (int i = 0; i < count; i++)
         {
-            // 1. Check if we need to reshuffle
             if (drawPile.Count == 0)
             {
                 if (discardPile.Count == 0)
                 {
-                    // Both piles are empty (probably all cards are spoiled or in hand)
-                    Debug.Log("Cannot draw: Both Draw and Discard piles are empty.");
+                    Debug.Log("<color=red>[DRAW FAIL]</color> Both Draw and Discard piles are empty. Card lost forever!");
                     break;
                 }
 
-                // Move discard to draw, clear discard, shuffle
-                Debug.Log($"Reshuffling {discardPile.Count} cards from Discard into Draw Pile.");
+                Debug.Log($"<color=yellow>[RESHUFFLE]</color> Moving {discardPile.Count} cards from Discard to Draw Pile.");
                 drawPile.AddRange(discardPile);
                 discardPile.Clear();
                 Shuffle(drawPile);
             }
 
-            // 2. Draw the top card (index 0)
             CardData data = drawPile[0];
             drawPile.RemoveAt(0);
 
-            // 3. Spawn visual card
             CardView view = Instantiate(cardPrefab, handContainer);
             view.Setup(data);
             view.SetHome(handContainer);
             handViews.Add(view);
         }
+
+        Debug.Log($"<color=cyan>[DRAW]</color> Drew cards. Draw Pile: {drawPile.Count}, Discard: {discardPile.Count}, Hand: {handViews.Count}");
     }
 
     public void Discard(CardView card)
     {
         if (card == null) return;
         handViews.Remove(card);
-        // Spoiled cards disappear. Normal cards go to discard.
+
         if (card.data != null && !card.data.isSpoiled)
             discardPile.Add(card.data);
 
         Destroy(card.gameObject);
+    }
+
+    // THIS IS THE CRITICAL FIX: Unplayed cards MUST go to the discard pile!
+    public void ClearHand()
+    {
+        foreach (var c in handViews)
+        {
+            if (c != null)
+            {
+                if (c.data != null && !c.data.isSpoiled)
+                    discardPile.Add(c.data);
+
+                Destroy(c.gameObject);
+            }
+        }
+        handViews.Clear();
     }
 
     public List<CardView> GetSelectedCards()
@@ -95,11 +112,5 @@ public class PlayerHand : MonoBehaviour
     {
         var sel = new List<CardView>(GetSelectedCards());
         foreach (var c in sel) Discard(c);
-    }
-
-    public void ClearHand()
-    {
-        foreach (var c in handViews) if (c) Destroy(c.gameObject);
-        handViews.Clear();
     }
 }
