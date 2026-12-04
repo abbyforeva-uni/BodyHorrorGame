@@ -4,9 +4,17 @@ using UnityEngine.UI;
 
 public class GameOverUI : MonoBehaviour
 {
+    [Header("Main UI")]
     public TMP_Text titleText;
     public Button actionButton;
     public TMP_Text actionLabel;
+
+    [Header("Boss Win Summary (Leave empty for normal fights)")]
+    public GameObject summaryPanel;
+    public TMP_Text finalHpText;
+    public TMP_Text equipmentText;
+    public RectTransform cardsGrid;
+    public CardView cardDisplayPrefab;
 
     bool victory;
     bool isBossFight;
@@ -33,7 +41,7 @@ public class GameOverUI : MonoBehaviour
             else if (win)
             {
                 titleText.text = "Victory";
-                titleText.color = new Color(1f, 0.9f, 0.3f); // Gold
+                titleText.color = new Color(1f, 0.9f, 0.3f);
             }
             else
             {
@@ -44,10 +52,59 @@ public class GameOverUI : MonoBehaviour
 
         if (actionLabel)
         {
-            if (win && !isBoss)
-                actionLabel.text = "Continue"; // Go to Reward Screen
+            actionLabel.text = (win && !isBoss) ? "Continue" : "Return to Start";
+        }
+
+        // NEW: Show the summary panel ONLY if we beat the boss
+        if (summaryPanel)
+        {
+            if (win && isBoss)
+            {
+                summaryPanel.SetActive(true);
+                PopulateSummary();
+            }
             else
-                actionLabel.text = "Return to Start"; // Go to Start Screen
+            {
+                summaryPanel.SetActive(false);
+            }
+        }
+    }
+
+    void PopulateSummary()
+    {
+        if (RunState.Instance == null) return;
+
+        // 1. Show Final HP
+        if (finalHpText)
+            finalHpText.text = $"Final HP: {RunState.Instance.playerHP} / {RunState.Instance.GetMaxHP()}";
+
+        // 2. Show Equipment
+        if (equipmentText)
+        {
+            string armName = RunState.Instance.armEquipment != null ? RunState.Instance.armEquipment.equipmentName : "None";
+            string torsoName = RunState.Instance.torsoEquipment != null ? RunState.Instance.torsoEquipment.equipmentName : "None";
+            equipmentText.text = $"Equipment:\nArm: {armName}\nTorso: {torsoName}";
+        }
+
+        // 3. Spawn all the cards visually
+        if (cardsGrid != null && cardDisplayPrefab != null)
+        {
+            // Clear old cards
+            for (int i = cardsGrid.childCount - 1; i >= 0; i--)
+                DestroyImmediate(cardsGrid.GetChild(i).gameObject);
+
+            // Get the player's final deck
+            var deck = RunState.Instance.GetEffectiveDeck();
+
+            foreach (var data in deck)
+            {
+                CardView view = Instantiate(cardDisplayPrefab, cardsGrid);
+                view.Setup(data);
+                view.enabled = false; // Make them non-interactable
+
+                CanvasGroup cg = view.GetComponent<CanvasGroup>();
+                if (cg) { cg.interactable = false; cg.blocksRaycasts = false; }
+            }
         }
     }
 
@@ -55,7 +112,6 @@ public class GameOverUI : MonoBehaviour
     {
         if (victory && !isBossFight)
         {
-            // Normal enemy defeated
             if (RunState.Instance != null)
             {
                 RunState.Instance.currentMapNode++;
@@ -65,7 +121,6 @@ public class GameOverUI : MonoBehaviour
         }
         else
         {
-            // Boss defeated OR Player died
             if (RunState.Instance != null) RunState.Instance.ResetForNewRun();
             SceneFlow.LoadStart();
         }

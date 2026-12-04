@@ -17,14 +17,14 @@ MonoBehaviour:
   maxHP: 100
   isBoss: 1
   pattern:
-  - name: Beckon (2/2 Weakens)
+  - name: Beckon (2/1 Weakens)
     damage: 0
     blockGain: 0
     appliesStatus: 1
     statusTargetsSelf: 0
     statusType: 1
     statusStacks: 2
-    statusDuration: 2
+    statusDuration: 1
     isBoss: 1
   - name: Swooping Edge
     damage: 10
