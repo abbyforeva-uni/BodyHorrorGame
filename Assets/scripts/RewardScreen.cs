@@ -96,15 +96,19 @@ public class RewardScreen : MonoBehaviour
         }
 
         // Setup Heal Option
-        healText.text = $"Heal {healAmount} HP";
+        int maxHP = RunState.Instance.GetMaxHP();
+        int currentHP = RunState.Instance.playerHP;
+        int healedHP = Mathf.Min(currentHP + healAmount, maxHP);
+
+        // Show the conversion
+        healText.text = $"Heal {healAmount} HP\n({currentHP} -> {healedHP})";
         healButton.onClick.AddListener(ClaimHeal);
 
-        // If player is already full HP, maybe disable the heal button? 
-        // For now, let them waste it if they want, or we can grey it out.
-        if (RunState.Instance != null && RunState.Instance.playerHP >= RunState.Instance.GetMaxHP())
+        // If player is already full HP, disable the button
+        if (currentHP >= maxHP)
         {
             healButton.interactable = false;
-            healText.text = "Full HP";
+            healText.text = $"Full HP ({currentHP})";
         }
     }
 

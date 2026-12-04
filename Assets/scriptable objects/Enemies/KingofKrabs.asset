@@ -12,27 +12,30 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ace6817deceb09b458c4fe3821c0ea92, type: 3}
   m_Name: KingofKrabs
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
-  enemyName: Spatula Man
+  enemyName: '"King" Krab'
   sprite: {fileID: 21300000, guid: 40f25c1ca37d25b4980959fbec5f4dad, type: 3}
   maxHP: 25
+  isBoss: 0
   pattern:
   - name: Harden
     damage: 0
-    blockGain: 4
+    blockGain: 3
     appliesStatus: 0
     statusTargetsSelf: 0
     statusType: 1
     statusStacks: 1
     statusDuration: 1
-  - name: Chow Down (Weaken)
-    damage: 6
+    isBoss: 0
+  - name: Chow Down (1/1 Weaken)
+    damage: 4
     blockGain: 0
-    appliesStatus: 0
+    appliesStatus: 1
     statusTargetsSelf: 0
     statusType: 1
     statusStacks: 1
     statusDuration: 1
-  - name: Sharpen (Strengthens)
+    isBoss: 0
+  - name: Sharpen (2 Strengthens)
     damage: 0
     blockGain: 0
     appliesStatus: 1
@@ -40,3 +43,4 @@ MonoBehaviour:
     statusType: 0
     statusStacks: 2
     statusDuration: -1
+    isBoss: 0

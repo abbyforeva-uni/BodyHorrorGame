@@ -15,7 +15,8 @@ MonoBehaviour:
   equipmentName: Rusted Mechanical Arm
   slot: 0
   description: A scavenged piece of crap from an era far gone. I can still use this.
-    (Gain 2 Max HP, Start with 3 Block., Gain 1 Strength for 3 Turns)
+    (Gain 2 Max HP, Start with 3 Block, Add 1 BrittleStrength Card, Gain 1 Strength
+    for 5 Turns)
   icon: {fileID: 21300000, guid: 5fe498994c195574bbde9eed5c1ce520, type: 3}
   bonusMaxHP: 2
   addedCards:

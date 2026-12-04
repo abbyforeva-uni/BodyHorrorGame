@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ace6817deceb09b458c4fe3821c0ea92, type: 3}
+  m_Name: breakneck
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyData
+  enemyName: Breakneck
+  sprite: {fileID: 21300000, guid: 256e05e503a53d54bbe7496c31ca08ce, type: 3}
+  maxHP: 38
+  isBoss: 0
+  pattern:
+  - name: ON SIGHT ! (2/2 Weakens)
+    damage: 0
+    blockGain: 0
+    appliesStatus: 1
+    statusTargetsSelf: 1
+    statusType: 1
+    statusStacks: 2
+    statusDuration: 2
+    isBoss: 0
+  - name: CHAAARRGGGEEE!!!
+    damage: 8
+    blockGain: 0
+    appliesStatus: 0
+    statusTargetsSelf: 0
+    statusType: 0
+    statusStacks: 1
+    statusDuration: -1
+    isBoss: 0
+  - name: Rest (Does Nothing)
+    damage: 0
+    blockGain: 0
+    appliesStatus: 0
+    statusTargetsSelf: 0
+    statusType: 1
+    statusStacks: 0
+    statusDuration: 0
+    isBoss: 0
+  - name: Weave (Ankle breaker)
+    damage: 0
+    blockGain: 3
+    appliesStatus: 0
+    statusTargetsSelf: 0
+    statusType: 1
+    statusStacks: 0
+    statusDuration: 0
+    isBoss: 0

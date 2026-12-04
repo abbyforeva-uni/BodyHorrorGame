@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -15,21 +16,63 @@ public class ReposeScreen : MonoBehaviour
     public CardData upgradedAttack;
     public CardData basicDefend;
     public CardData upgradedDefend;
+    public CardData basicSpecial;
+    public CardData upgradedSpecial;
+
+    // We store the randomly chosen card here so we can apply it when they click
+    int chosenDeckIndex = -1;
+    CardData chosenUpgradeCard = null;
 
     void Start()
     {
-        int healAmount = Mathf.RoundToInt(RunState.Instance.GetMaxHP() * 0.3f); // Heal 30%
-        healText.text = $"Rest\nHeal {healAmount} HP";
-        upgradeText.text = "Upgrade\nImprove a basic card";
+        // --- 1. SETUP HEAL ---
+        int maxHP = RunState.Instance.GetMaxHP();
+        int currentHP = RunState.Instance.playerHP;
+        int healAmount = Mathf.RoundToInt(maxHP * 0.3f); // Heal 30%
+        int healedHP = Mathf.Min(currentHP + healAmount, maxHP);
 
+        healText.text = $"Rest\nHP: {currentHP} -> {healedHP}";
         healButton.onClick.AddListener(OnHeal);
-        upgradeButton.onClick.AddListener(OnUpgrade);
 
-        // Disable heal if at full HP
-        if (RunState.Instance.playerHP >= RunState.Instance.GetMaxHP())
+        if (currentHP >= maxHP)
         {
             healButton.interactable = false;
-            healText.text = "Rest\n(Full HP)";
+            healText.text = $"Rest\n(Full HP: {currentHP})";
+        }
+
+        // --- 2. SETUP UPGRADE ---
+        // Find all upgradable cards in the deck
+        List<int> upgradableIndices = new List<int>();
+        for (int i = 0; i < RunState.Instance.baseDeck.Count; i++)
+        {
+            CardData card = RunState.Instance.baseDeck[i];
+            if (card == basicAttack || card == basicDefend || card == basicSpecial)
+            {
+                upgradableIndices.Add(i);
+            }
+        }
+
+        if (upgradableIndices.Count > 0)
+        {
+            // Pick a random card from the available upgradable cards
+            int randomIndex = Random.Range(0, upgradableIndices.Count);
+            chosenDeckIndex = upgradableIndices[randomIndex];
+
+            CardData cardToUpgrade = RunState.Instance.baseDeck[chosenDeckIndex];
+
+            if (cardToUpgrade == basicAttack) chosenUpgradeCard = upgradedAttack;
+            else if (cardToUpgrade == basicDefend) chosenUpgradeCard = upgradedDefend;
+            else if (cardToUpgrade == basicSpecial) chosenUpgradeCard = upgradedSpecial;
+
+            // Show the player exactly what is being upgraded
+            upgradeText.text = $"Upgrade\n{cardToUpgrade.cardName} -> {chosenUpgradeCard.cardName}";
+            upgradeButton.onClick.AddListener(OnUpgrade);
+        }
+        else
+        {
+            // No basic cards left to upgrade
+            upgradeButton.interactable = false;
+            upgradeText.text = "Upgrade\n(No basic cards left)";
         }
     }
 
@@ -43,30 +86,11 @@ public class ReposeScreen : MonoBehaviour
 
     void OnUpgrade()
     {
-        // Find the first basic Attack in the deck and upgrade it
-        bool upgradedSomething = false;
-
-        for (int i = 0; i < RunState.Instance.baseDeck.Count; i++)
+        if (chosenDeckIndex != -1 && chosenUpgradeCard != null)
         {
-            if (RunState.Instance.baseDeck[i] == basicAttack)
-            {
-                RunState.Instance.baseDeck[i] = upgradedAttack;
-                upgradedSomething = true;
-                Debug.Log("Upgraded an Attack card!");
-                break;
-            }
-            else if (RunState.Instance.baseDeck[i] == basicDefend)
-            {
-                RunState.Instance.baseDeck[i] = upgradedDefend;
-                upgradedSomething = true;
-                Debug.Log("Upgraded a Defend card!");
-                break;
-            }
-        }
-
-        if (!upgradedSomething)
-        {
-            Debug.Log("No basic cards left to upgrade!");
+            // Swap the basic card for the upgraded card in RunState
+            RunState.Instance.baseDeck[chosenDeckIndex] = chosenUpgradeCard;
+            Debug.Log($"Upgraded card at index {chosenDeckIndex} to {chosenUpgradeCard.cardName}!");
         }
 
         FinishRepose();
@@ -74,7 +98,6 @@ public class ReposeScreen : MonoBehaviour
 
     void FinishRepose()
     {
-        // Move to the next node before loading map
         RunState.Instance.currentMapNode++;
         RunState.Instance.nodesCompleted++;
         SceneFlow.LoadMap();

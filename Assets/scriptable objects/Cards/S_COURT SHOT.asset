@@ -26,7 +26,7 @@ MonoBehaviour:
   valueColor: {r: 0.6980392, g: 0.1333333, b: 0.1333333, a: 1}
   cardArt: {fileID: 21300000, guid: 639406bfd21efb1408409a95609c733c, type: 3}
   cardFrame: {fileID: 21300000, guid: 845ff4cb64f4ac6439353232bb74dd8b, type: 3}
-  isSpoiled: 1
+  isSpoiled: 0
   appliesStatus: 1
   statusTargetsEnemy: 1
   statusType: 1

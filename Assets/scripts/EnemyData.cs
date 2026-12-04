@@ -10,6 +10,7 @@ public class EnemyData : ScriptableObject
 
     [Header("Stats")]
     public int maxHP = 40;
+    public bool isBoss = false;
 
     [Header("Pattern")]
     public List<EnemyMove> pattern = new List<EnemyMove>()

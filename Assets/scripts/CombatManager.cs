@@ -152,14 +152,17 @@ public class CombatManager : MonoBehaviour
         if (DragDropManager.Instance) DragDropManager.Instance.CanInteract = true;
         if (endTurnButton) endTurnButton.interactable = true;
 
-        if (firstTurnCompleted) Block = 0;
+        // 1. Reset Block and update UI IMMEDIATELY
+        if (firstTurnCompleted)
+        {
+            Block = 0;
+            UpdateHpDisplay(); // <--- Snap UI to 0 instantly
+        }
         firstTurnCompleted = true;
 
         energy = energyMax;
         playerHand.ClearHand();
-
-        // ONLY ONE DRAW CALL HERE
-        playerHand.DrawRandom(3);
+        playerHand.DrawRandom(cardsDrawnPerTurn);
 
         UpdateHpDisplay();
         UpdateEnergyDisplay();
@@ -218,8 +221,9 @@ public class CombatManager : MonoBehaviour
             yield break;
         }
 
-        // 1. RESET ENEMY BLOCK
+        // 1. RESET ENEMY BLOCK AND UI IMMEDIATELY
         enemy.currentBlock = 0;
+        enemy.UpdateBlockDisplay(); // <--- Snap enemy UI to blank instantly
 
         // 2. APPLY DEFEND
         if (enemy.CurrentMove.blockGain > 0)
@@ -236,11 +240,17 @@ public class CombatManager : MonoBehaviour
         Block -= absorbed;
         dmg -= absorbed;
 
-        if (absorbed > 0) SpawnNumber("-" + absorbed, BlockColor, playerAvatarTransform.position);
+        if (absorbed > 0)
+        {
+            SpawnNumber("-" + absorbed, BlockColor, playerAvatarTransform.position);
+            UpdateHpDisplay(); // <--- Snap Player UI if block absorbs damage
+        }
+
         if (dmg > 0)
         {
             playerHP = Mathf.Max(0, playerHP - dmg);
             SpawnNumber(dmg.ToString(), DamageColor, playerAvatarTransform.position);
+            UpdateHpDisplay();
         }
 
         // 4. APPLY STATUS (CHECKS IF IT TARGETS SELF OR PLAYER)
@@ -324,6 +334,7 @@ public class CombatManager : MonoBehaviour
         {
             Block += blockToGain;
             SpawnNumber("+" + blockToGain, BlockColor, playerAvatarTransform.position);
+            UpdateHpDisplay(); // <--- Snap Player UI to the new block instantly
         }
 
         // 2. DEAL DAMAGE
@@ -334,7 +345,7 @@ public class CombatManager : MonoBehaviour
             int absorbed = Mathf.Min(enemy.currentBlock, dmg);
             enemy.currentBlock -= absorbed;
             dmg -= absorbed;
-            enemy.UpdateBlockDisplay();
+            enemy.UpdateBlockDisplay(); // <--- Snap Enemy UI to the new lower block instantly
 
             if (absorbed > 0)
                 SpawnNumber("-" + absorbed, BlockColor, enemyTransform.position);
@@ -368,15 +379,26 @@ public class CombatManager : MonoBehaviour
 
     int CalculateOutgoingDamage(int baseDamage, StatusManager attacker, StatusManager defender)
     {
+        // If it's a 0-damage move (like a pure Defend or Status move), it stays 0.
+        if (baseDamage <= 0) return 0;
+
         int dmg = baseDamage;
+
+        // Apply Strength and Weak
         if (attacker != null)
         {
             dmg += attacker.GetStacks(StatusType.Strength);
             dmg -= attacker.GetStacks(StatusType.Weak);
         }
-        dmg = Mathf.Max(0, dmg);
-        if (defender != null) dmg += defender.GetStacks(StatusType.Vulnerable);
-        return Mathf.Max(0, dmg);
+
+        // NEW: Force minimum of 1 damage AFTER Strength/Weak
+        dmg = Mathf.Max(1, dmg);
+
+        // Apply Vulnerable (which only increases damage, so it won't go below 1)
+        if (defender != null)
+            dmg += defender.GetStacks(StatusType.Vulnerable);
+
+        return dmg;
     }
 
     void EndCombat(bool victory)
@@ -388,7 +410,10 @@ public class CombatManager : MonoBehaviour
 
         if (endTurnButton) endTurnButton.interactable = false;
         if (DragDropManager.Instance) DragDropManager.Instance.CanInteract = false;
-        if (gameOverUI) gameOverUI.Show(victory);
+
+        // Pass the boss status to the GameOverUI
+        bool isBossFight = enemy != null && enemy.isBoss;
+        if (gameOverUI) gameOverUI.Show(victory, isBossFight);
     }
 
     void SpawnNumber(string text, Color color, Vector3 pos)

@@ -12,13 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d961ff19083bfe04bb81d9984befa62d, type: 3}
   m_Name: Defend_2 Upgraded 1
   m_EditorClassIdentifier: Assembly-CSharp::CardData
-  cardName: Defend
-  description: 'Gain 3 block
+  cardName: Defend +
+  description: 'Gain 4 block
 
     Apply 1 Weak for 2 Turns'
   cardType: 1
   energyCost: 1
-  value: 3
+  value: 4
   extraDamage: 0
   extraBlock: 0
   valueColor: {r: 0.25490198, g: 0.4117647, b: 0.88235295, a: 1}

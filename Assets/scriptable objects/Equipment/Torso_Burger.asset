@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3f3d6158ebe96bb449566eb98221d570, type: 3}
   m_Name: Torso_Burger
   m_EditorClassIdentifier: Assembly-CSharp::EquipmentData
-  equipmentName: Rusted Bones
+  equipmentName: Old Era Burger Themed Clothes
   slot: 1
   description: 'Remnants of the old war on BurgerTown. I can still feel the warmth...
     (+2 Max HP, 3 Starting Block, 2 Cups of Greed card, 1 Memory Card '

@@ -4,12 +4,21 @@ using UnityEngine.UI;
 
 public class EquipmentViewer : MonoBehaviour
 {
+    [Header("Stats Display")]
+    public TMP_Text statsText;
+    public TMP_Text energyText;
+
+    [Header("Arm Slot UI")]
     public Image armIcon;
-    public Image torsoIcon;
     public TMP_Text armName;
-    public TMP_Text torsoName;
     public TMP_Text armDesc;
+
+    [Header("Torso Slot UI")]
+    public Image torsoIcon;
+    public TMP_Text torsoName;
     public TMP_Text torsoDesc;
+
+    [Header("Close Button")]
     public Button closeButton;
 
     void Awake()
@@ -24,6 +33,15 @@ public class EquipmentViewer : MonoBehaviour
     void Refresh()
     {
         if (RunState.Instance == null) return;
+
+        // Update the new stats text
+        if (statsText)
+            statsText.text = $"HP: {RunState.Instance.playerHP} / {RunState.Instance.GetMaxHP()}";
+
+        if (energyText)
+            energyText.text = $"Energy: {RunState.Instance.GetMaxEnergy()}";
+
+        // Fill Equipment slots
         Fill(RunState.Instance.armEquipment, armIcon, armName, armDesc, "Arm — Empty");
         Fill(RunState.Instance.torsoEquipment, torsoIcon, torsoName, torsoDesc, "Torso — Empty");
     }

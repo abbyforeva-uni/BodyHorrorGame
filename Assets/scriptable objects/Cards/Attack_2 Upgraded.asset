@@ -12,21 +12,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d961ff19083bfe04bb81d9984befa62d, type: 3}
   m_Name: Attack_2 Upgraded
   m_EditorClassIdentifier: Assembly-CSharp::CardData
-  cardName: Attack
-  description: 'Deal 4 damage
+  cardName: Attack +
+  description: 'Deal 5 damage
 
     Gain 1 Strength for 1 turn'
   cardType: 0
   energyCost: 1
-  value: 4
+  value: 5
   extraDamage: 0
   extraBlock: 0
   valueColor: {r: 0.6980392, g: 0.1333333, b: 0.1333333, a: 1}
   cardArt: {fileID: 21300000, guid: a06b5686d21f5374e8afe0ea2e5b28a0, type: 3}
   cardFrame: {fileID: 21300000, guid: 845ff4cb64f4ac6439353232bb74dd8b, type: 3}
   isSpoiled: 0
-  appliesStatus: 0
-  statusTargetsEnemy: 1
+  appliesStatus: 1
+  statusTargetsEnemy: 0
   statusType: 0
   statusStacks: 1
   statusDuration: 1

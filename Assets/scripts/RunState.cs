@@ -20,6 +20,7 @@ public class RunState : MonoBehaviour
 
     [Header("Starting Config (set in Start scene)")]
     public int startingMaxHP = 30;
+    public int baseEnergy = 2;
     public List<CardData> startingDeck = new List<CardData>();
 
     [Header("Starting Equipment (for demo/testing)")]
@@ -45,16 +46,24 @@ public class RunState : MonoBehaviour
     public void ResetForNewRun()
     {
         playerMaxHP = startingMaxHP;
-        playerHP = playerMaxHP;
         armEquipment = testArm;
         torsoEquipment = testTorso;
+
+        // Set current HP to the fully calculated Max HP
+        playerHP = GetMaxHP();
+
         baseDeck.Clear();
         baseDeck.AddRange(startingDeck);
         currentMapNode = 0;
         nodesCompleted = 0;
-        ClampHP();
     }
-
+    public int GetMaxEnergy()
+    {
+        int e = baseEnergy;
+        if (armEquipment != null) e += armEquipment.bonusEnergy;
+        if (torsoEquipment != null) e += torsoEquipment.bonusEnergy;
+        return e;
+    }
     public int GetMaxHP()
     {
         int bonus = 0;
@@ -74,8 +83,27 @@ public class RunState : MonoBehaviour
     public bool Equip(EquipmentData item)
     {
         if (item == null) return false;
+
+        // 1. Record the max HP before the swap
+        int oldMaxHP = GetMaxHP();
+
+        // 2. Apply the new equipment to the slot
         if (item.slot == EquipmentSlot.Arm) armEquipment = item;
         else torsoEquipment = item;
+
+        // 3. Calculate the new max HP
+        int newMaxHP = GetMaxHP();
+
+        // 4. Calculate the difference
+        int difference = newMaxHP - oldMaxHP;
+
+        // 5. If they gained max HP, give them that much current HP
+        if (difference > 0)
+        {
+            playerHP += difference;
+        }
+
+        // 6. Clamp (handles losing max HP without losing current HP unless over the new limit)
         ClampHP();
         return true;
     }

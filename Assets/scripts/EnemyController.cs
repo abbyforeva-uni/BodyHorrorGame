@@ -14,6 +14,7 @@ public class EnemyMove
     public StatusType statusType = StatusType.Weak;
     public int statusStacks = 1;
     public int statusDuration = 1;
+    public bool isBoss = false;
 }
 
 public class EnemyController : MonoBehaviour
@@ -21,7 +22,8 @@ public class EnemyController : MonoBehaviour
     [Header("Stats")]
     public int maxHP = 40;
     public int currentHP = 40;
-    public int currentBlock = 0; // NEW
+    public int currentBlock = 0;
+    public bool isBoss = false;
 
     [Header("Attack pattern — loops forever")]
     public List<EnemyMove> pattern = new List<EnemyMove>();
@@ -43,6 +45,8 @@ public class EnemyController : MonoBehaviour
         maxHP = data.maxHP;
         currentHP = maxHP;
         currentBlock = 0;
+        isBoss = data.isBoss;
+
 
         pattern = new List<EnemyMove>();
         foreach (var move in data.pattern)
