@@ -23,7 +23,7 @@ public class RewardScreen : MonoBehaviour
     [Header("UI - Heal Option")]
     public Button healButton;
     public TMP_Text healText;
-    public int healAmount = 15;
+    public int healAmount = 5;
 
     EquipmentData reward1;
     EquipmentData reward2;

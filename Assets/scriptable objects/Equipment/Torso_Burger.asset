@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f3d6158ebe96bb449566eb98221d570, type: 3}
+  m_Name: Torso_Burger
+  m_EditorClassIdentifier: Assembly-CSharp::EquipmentData
+  equipmentName: Rusted Bones
+  slot: 1
+  description: 'Remnants of the old war on BurgerTown. I can still feel the warmth...
+    (+2 Max HP, 3 Starting Block, 2 Cups of Greed card, 1 Memory Card '
+  icon: {fileID: 21300000, guid: 0fcd3d0e59032be4ba0dc30d3e27d4c3, type: 3}
+  bonusMaxHP: 2
+  addedCards:
+  - {fileID: 11400000, guid: 5fdf0ccb4a2d1bd4b9552077fbd15a0b, type: 2}
+  - {fileID: 11400000, guid: 5fdf0ccb4a2d1bd4b9552077fbd15a0b, type: 2}
+  - {fileID: 11400000, guid: d3eaef625e2246f4cbd9b51c855cf8f2, type: 2}
+  bonusEnergy: 0
+  startingBlock: 3
+  startingStatuses: []

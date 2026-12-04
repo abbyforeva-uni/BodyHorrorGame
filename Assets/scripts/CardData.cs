@@ -15,6 +15,10 @@ public class CardData : ScriptableObject
     [Range(0, 3)] public int energyCost = 1;
     public int value = 0;
 
+    [Header("Dual Effect (Optional)")]
+    public int extraDamage = 0;
+    public int extraBlock = 0;
+
     [Header("Visuals")]
     public Color valueColor = Color.red;
     public Sprite cardArt;

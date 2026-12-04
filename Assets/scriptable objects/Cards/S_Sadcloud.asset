@@ -13,10 +13,12 @@ MonoBehaviour:
   m_Name: S_Sadcloud
   m_EditorClassIdentifier: Assembly-CSharp::CardData
   cardName: Cloudy Days
-  description: Apply 2 Weak for 1 turn
+  description: Apply 2 Weak for 2 turns
   cardType: 2
   energyCost: 0
   value: 1
+  extraDamage: 0
+  extraBlock: 0
   valueColor: {r: 0.5803922, g: 0, b: 0.8274511, a: 1}
   cardArt: {fileID: 21300000, guid: 12ccc50e225e50f4e9656cfa127723f3, type: 3}
   cardFrame: {fileID: 21300000, guid: 845ff4cb64f4ac6439353232bb74dd8b, type: 3}
@@ -25,6 +27,6 @@ MonoBehaviour:
   statusTargetsEnemy: 1
   statusType: 1
   statusStacks: 2
-  statusDuration: 1
+  statusDuration: 2
   drawCards: 0
   energyGain: 0

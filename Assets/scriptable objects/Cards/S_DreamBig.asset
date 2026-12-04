@@ -20,7 +20,7 @@ MonoBehaviour:
   energyCost: 0
   value: 0
   valueColor: {r: 0.5803922, g: 0, b: 0.8274511, a: 1}
-  cardArt: {fileID: 21300000, guid: 59b66cce7f39ffc48a4fc93a4d8176b7, type: 3}
+  cardArt: {fileID: 21300000, guid: cce3fe69aab3cc249b5fc7fe4b238851, type: 3}
   cardFrame: {fileID: 21300000, guid: 845ff4cb64f4ac6439353232bb74dd8b, type: 3}
   isSpoiled: 0
   appliesStatus: 0

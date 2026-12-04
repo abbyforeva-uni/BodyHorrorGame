@@ -14,12 +14,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
   enemyName: Spatula Man
   sprite: {fileID: 21300000, guid: 14eeba129e6e7fa4baa806cc569baf79, type: 3}
-  maxHP: 35
+  maxHP: 15
   pattern:
+  - name: Rinse (Strengthens)
+    damage: 0
+    blockGain: 0
+    appliesStatus: 1
+    statusTargetsSelf: 1
+    statusType: 0
+    statusStacks: 1
+    statusDuration: -1
   - name: Swab Away
     damage: 2
     blockGain: 0
     appliesStatus: 0
+    statusTargetsSelf: 0
     statusType: 1
     statusStacks: 0
     statusDuration: 0
@@ -27,20 +36,15 @@ MonoBehaviour:
     damage: 3
     blockGain: 0
     appliesStatus: 0
+    statusTargetsSelf: 0
     statusType: 1
     statusStacks: 0
     statusDuration: 0
   - name: ORDER UP! (Weakens)
     damage: 5
-    blockGain: 2
-    appliesStatus: 1
-    statusType: 1
-    statusStacks: 1
-    statusDuration: 2
-  - name: Rinse (Strengthens)
-    damage: 0
     blockGain: 0
     appliesStatus: 1
-    statusType: 0
+    statusTargetsSelf: 0
+    statusType: 1
     statusStacks: 1
-    statusDuration: -1
+    statusDuration: 1

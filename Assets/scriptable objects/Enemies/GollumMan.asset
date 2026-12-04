@@ -14,12 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
   enemyName: Gollum Man
   sprite: {fileID: 21300000, guid: 1ec684f776b02f448b2c81335199d961, type: 3}
-  maxHP: 50
+  maxHP: 45
   pattern:
   - name: Heed My Warning (Weaken)
     damage: 0
     blockGain: 0
     appliesStatus: 1
+    statusTargetsSelf: 0
     statusType: 1
     statusStacks: 1
     statusDuration: 2
@@ -27,27 +28,31 @@ MonoBehaviour:
     damage: 0
     blockGain: 5
     appliesStatus: 0
+    statusTargetsSelf: 0
     statusType: 1
     statusStacks: 0
     statusDuration: 0
   - name: Pummel
-    damage: 5
+    damage: 4
     blockGain: 0
     appliesStatus: 0
+    statusTargetsSelf: 0
     statusType: 1
     statusStacks: 1
     statusDuration: 1
-  - name: Big Roar
+  - name: Big Roar (Weakens)
     damage: 0
     blockGain: 3
     appliesStatus: 1
+    statusTargetsSelf: 0
     statusType: 1
     statusStacks: 2
     statusDuration: 1
   - name: Fury of Old Gods
-    damage: 10
+    damage: 8
     blockGain: 0
     appliesStatus: 0
+    statusTargetsSelf: 0
     statusType: 1
     statusStacks: 1
     statusDuration: 1
@@ -55,6 +60,7 @@ MonoBehaviour:
     damage: 0
     blockGain: 0
     appliesStatus: 0
+    statusTargetsSelf: 0
     statusType: 1
     statusStacks: 1
     statusDuration: 1

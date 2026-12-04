@@ -15,9 +15,14 @@ MonoBehaviour:
   equipmentName: Rusted Mechanical Arm
   slot: 0
   description: A scavenged piece of crap from an era far gone. I can still use this.
+    (Gain 2 Max HP, Start with 3 Block., Gain 1 Strength for 3 Turns)
   icon: {fileID: 21300000, guid: 5fe498994c195574bbde9eed5c1ce520, type: 3}
   bonusMaxHP: 2
-  addedCards: []
+  addedCards:
+  - {fileID: 11400000, guid: 1fef780c93680c5468c534c504d4b921, type: 2}
   bonusEnergy: 0
   startingBlock: 3
-  startingStatuses: []
+  startingStatuses:
+  - type: 0
+    stacks: 1
+    duration: 3

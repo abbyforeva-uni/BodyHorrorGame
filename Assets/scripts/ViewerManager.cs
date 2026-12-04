@@ -3,12 +3,14 @@ using UnityEngine.UI;
 
 public class ViewerManager : MonoBehaviour
 {
-    [Header("Wiring")]
+    [Header("Buttons")]
     public Button openDeckButton;
     public Button openDrawPileButton;
     public Button openEquipmentButton;
+
+    [Header("Panels")]
     public DeckViewer deckViewer;
-    public DrawPileViewer drawPileViewer;
+    public DrawPileViewer drawPileViewer; // Can be left empty in non-combat scenes
     public EquipmentViewer equipmentViewer;
 
     void Awake()

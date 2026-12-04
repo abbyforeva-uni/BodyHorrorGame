@@ -1,10 +1,15 @@
 using UnityEngine;
 using UnityEngine.UI;
 
+public enum MapNodeType { Combat, Repose }
+
 public class MapScreen : MonoBehaviour
 {
-    [Header("Assign in order: Node 1, Node 2, etc.")]
+    [Header("Nodes in order")]
     public Button[] nodeButtons;
+
+    [Header("What is on this node?")]
+    public MapNodeType[] nodeTypes;
 
     void Awake()
     {
@@ -14,13 +19,12 @@ public class MapScreen : MonoBehaviour
             return;
         }
 
-        // Wire them up
         for (int i = 0; i < nodeButtons.Length; i++)
         {
             int index = i;
             if (nodeButtons[i] == null)
             {
-                Debug.LogError($"MapScreen: Node Buttons element {i} is empty (None). Please assign the button.");
+                Debug.LogError($"MapScreen: Node Buttons element {i} is empty.");
                 continue;
             }
             nodeButtons[i].onClick.AddListener(() => OnNodeClicked(index));
@@ -32,27 +36,29 @@ public class MapScreen : MonoBehaviour
     void RefreshNodeStates()
     {
         int current = 0;
-        if (RunState.Instance != null)
-        {
-            current = RunState.Instance.currentMapNode;
-        }
-        else
-        {
-            Debug.LogWarning("MapScreen: RunState is null! Did you start from the Start scene? Defaulting to node 0.");
-        }
+        if (RunState.Instance != null) current = RunState.Instance.currentMapNode;
 
         for (int i = 0; i < nodeButtons.Length; i++)
         {
             if (nodeButtons[i] == null) continue;
-
-            // Only the current node is clickable
             nodeButtons[i].interactable = (i == current);
         }
     }
 
     void OnNodeClicked(int index)
     {
-        Debug.Log($"MapScreen: Clicked node {index}. Attempting to load Combat...");
-        SceneFlow.LoadCombat();
+        if (index != RunState.Instance.currentMapNode) return;
+
+        // Check what type of node this is!
+        if (nodeTypes != null && index < nodeTypes.Length && nodeTypes[index] == MapNodeType.Repose)
+        {
+            Debug.Log($"<color=green>[MAP]</color> Loading Repose Site at Node {index}...");
+            SceneFlow.LoadRepose();
+        }
+        else
+        {
+            Debug.Log($"<color=red>[MAP]</color> Loading Combat at Node {index}...");
+            SceneFlow.LoadCombat();
+        }
     }
 }

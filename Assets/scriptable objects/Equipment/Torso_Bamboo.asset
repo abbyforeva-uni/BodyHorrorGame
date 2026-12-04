@@ -14,12 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EquipmentData
   equipmentName: Bamboo Armor
   slot: 1
-  description: 'Sturdy Armor using materials from a far away land. I have to be careful,
-    as I''m marked with the Panda''s scent.  '
+  description: Sturdy Armor using materials from a far away land. I have to be careful,
+    as I'm marked with the Panda's scent. (Gain 2 Bamboo Cards, Gain 8 MAX HP, 5
+    Starting Block, but 1 Weaken for 2 turns)
   icon: {fileID: 21300000, guid: 0cbfbafcdf8f36d4286eb6a77363019a, type: 3}
   bonusMaxHP: 8
   addedCards:
-  - {fileID: 11400000, guid: 4040ff40a2b04b141b2cecf5ef4386c4, type: 2}
   - {fileID: 11400000, guid: 4040ff40a2b04b141b2cecf5ef4386c4, type: 2}
   - {fileID: 11400000, guid: 4040ff40a2b04b141b2cecf5ef4386c4, type: 2}
   bonusEnergy: 0

@@ -13,19 +13,22 @@ MonoBehaviour:
   m_Name: TS_CupGreed
   m_EditorClassIdentifier: Assembly-CSharp::CardData
   cardName: Cup o' Greed
-  cardType: 0
-  value: 1
-  energyCost: 0
-  isSpoiled: 1
-  valueColor: {r: 0.5803922, g: 0, b: 0.8274511, a: 1}
   description: 'Draw 2 cards
 
-    Deal 1 damage'
+    Deal 1 damage
+
+    Apply 1 weak for 1 turn on yourself'
+  cardType: 0
+  energyCost: 0
+  value: 1
+  valueColor: {r: 0.5803922, g: 0, b: 0.8274511, a: 1}
   cardArt: {fileID: 21300000, guid: 06c51710a5697c3468e4cdd1960948e4, type: 3}
   cardFrame: {fileID: 21300000, guid: 845ff4cb64f4ac6439353232bb74dd8b, type: 3}
-  appliesStatus: 0
+  isSpoiled: 1
+  appliesStatus: 1
   statusTargetsEnemy: 0
-  statusType: 0
+  statusType: 1
   statusStacks: 1
-  statusDuration: -1
+  statusDuration: 1
   drawCards: 2
+  energyGain: 0

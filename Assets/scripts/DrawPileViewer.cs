@@ -18,7 +18,7 @@ public class DrawPileViewer : MonoBehaviour
         Instance = this;
         if (closeButton) closeButton.onClick.AddListener(Close);
 
-        if (playerHand == null) playerHand = FindObjectOfType<PlayerHand>();
+        if (playerHand == null) playerHand = FindFirstObjectByType<PlayerHand>();
         if (contentGrid == null) contentGrid = transform.Find("ScrollView/Viewport/Content")?.GetComponent<RectTransform>();
     }
 
@@ -28,7 +28,7 @@ public class DrawPileViewer : MonoBehaviour
 
     void Refresh()
     {
-        if (playerHand == null) playerHand = FindObjectOfType<PlayerHand>();
+        if (playerHand == null) playerHand = FindFirstObjectByType<PlayerHand>();
         if (contentGrid == null)
         {
             Debug.LogError("DrawPileViewer: Content Grid is not assigned and could not be found!");

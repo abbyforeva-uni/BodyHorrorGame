@@ -28,8 +28,9 @@ public class EnemyController : MonoBehaviour
 
     [Header("UI")]
     public TMP_Text intentText;
-    public TMP_Text blockText; // NEW: Drag a TMP text here to show enemy block
+    public TMP_Text blockText;
     public Image enemyImage;
+    public TMP_Text enemyNameText;
 
     int index;
 
@@ -50,8 +51,9 @@ public class EnemyController : MonoBehaviour
             {
                 name = move.name,
                 damage = move.damage,
-                blockGain = move.blockGain, // Copy the new block value
+                blockGain = move.blockGain,
                 appliesStatus = move.appliesStatus,
+                statusTargetsSelf = move.statusTargetsSelf,
                 statusType = move.statusType,
                 statusStacks = move.statusStacks,
                 statusDuration = move.statusDuration
@@ -60,6 +62,10 @@ public class EnemyController : MonoBehaviour
 
         if (enemyImage != null && data.sprite != null)
             enemyImage.sprite = data.sprite;
+
+        // NEW: SET THE ENEMY NAME
+        if (enemyNameText != null)
+            enemyNameText.text = data.enemyName;
 
         index = 0;
         UpdateIntentDisplay();

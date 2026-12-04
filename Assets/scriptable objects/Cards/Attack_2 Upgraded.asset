@@ -10,20 +10,24 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d961ff19083bfe04bb81d9984befa62d, type: 3}
-  m_Name: Attack_1
+  m_Name: Attack_2 Upgraded
   m_EditorClassIdentifier: Assembly-CSharp::CardData
   cardName: Attack
-  description: Deal 2 damage
+  description: 'Deal 4 damage
+
+    Gain 1 Strength for 1 turn'
   cardType: 0
   energyCost: 1
-  value: 2
+  value: 4
+  extraDamage: 0
+  extraBlock: 0
   valueColor: {r: 0.6980392, g: 0.1333333, b: 0.1333333, a: 1}
-  cardArt: {fileID: 21300000, guid: 53b955cef3ff1b34fa23c1058fe31dcc, type: 3}
+  cardArt: {fileID: 21300000, guid: a06b5686d21f5374e8afe0ea2e5b28a0, type: 3}
   cardFrame: {fileID: 21300000, guid: 845ff4cb64f4ac6439353232bb74dd8b, type: 3}
   isSpoiled: 0
   appliesStatus: 0
   statusTargetsEnemy: 1
-  statusType: 1
+  statusType: 0
   statusStacks: 1
   statusDuration: 1
   drawCards: 0

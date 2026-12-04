@@ -311,36 +311,41 @@ public class CombatManager : MonoBehaviour
             SpawnNumber("+" + card.energyGain, EnergyColor, playerAvatarTransform.position);
         }
 
-        switch (card.cardType)
+        // --- NEW: CALCULATE TOTAL DAMAGE AND BLOCK ---
+        int damageToDeal = card.extraDamage;
+        int blockToGain = card.extraBlock;
+
+        // Add the base 'value' depending on what the card is labeled as
+        if (card.cardType == CardType.Attack) damageToDeal += card.value;
+        if (card.cardType == CardType.Defend) blockToGain += card.value;
+
+        // 1. APPLY BLOCK
+        if (blockToGain > 0)
         {
-            case CardType.Attack:
-                if (enemy != null)
-                {
-                    int dmg = CalculateOutgoingDamage(card.value, playerStatuses, enemyStatuses);
-
-                    // NEW: Absorb damage with enemy block
-                    int absorbed = Mathf.Min(enemy.currentBlock, dmg);
-                    enemy.currentBlock -= absorbed;
-                    dmg -= absorbed;
-                    enemy.UpdateBlockDisplay();
-
-                    if (absorbed > 0)
-                        SpawnNumber("-" + absorbed, BlockColor, enemyTransform.position);
-
-                    if (dmg > 0)
-                    {
-                        enemy.currentHP = Mathf.Max(0, enemy.currentHP - dmg);
-                        SpawnNumber(dmg.ToString(), DamageColor, enemyTransform.position);
-                    }
-                }
-                break;
-            case CardType.Defend:
-                Block += card.value;
-                SpawnNumber("+" + card.value, BlockColor, playerAvatarTransform.position);
-                break;
-            case CardType.Special:
-                break;
+            Block += blockToGain;
+            SpawnNumber("+" + blockToGain, BlockColor, playerAvatarTransform.position);
         }
+
+        // 2. DEAL DAMAGE
+        if (damageToDeal > 0 && enemy != null)
+        {
+            int dmg = CalculateOutgoingDamage(damageToDeal, playerStatuses, enemyStatuses);
+
+            int absorbed = Mathf.Min(enemy.currentBlock, dmg);
+            enemy.currentBlock -= absorbed;
+            dmg -= absorbed;
+            enemy.UpdateBlockDisplay();
+
+            if (absorbed > 0)
+                SpawnNumber("-" + absorbed, BlockColor, enemyTransform.position);
+
+            if (dmg > 0)
+            {
+                enemy.currentHP = Mathf.Max(0, enemy.currentHP - dmg);
+                SpawnNumber(dmg.ToString(), DamageColor, enemyTransform.position);
+            }
+        }
+        // ---------------------------------------------
 
         if (card.appliesStatus)
         {

@@ -14,8 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EquipmentData
   equipmentName: Unstable Cyborg Arm
   slot: 0
-  description: Great power, but unstable to use in the first place. Temporary Strength
-    at the cost of my body. Booyah!
+  description: 'Great power, but unstable to use in the first place. Booyah!
+
+    (1
+    Exterminate Card, 2 Mystic Analysis Cards, Gain 2 Strength for 5 turns)'
   icon: {fileID: 21300000, guid: b85191621611d394c9b94457149b256a, type: 3}
   bonusMaxHP: 0
   addedCards:
