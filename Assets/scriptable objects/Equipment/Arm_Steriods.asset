@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EquipmentData
   equipmentName: HIGHLY JUICED ARM
   slot: 0
-  description: Arms torn apart from a contender of the "STREETZ" challenge. (-5 MAX
-    HP, Gain 2 Strength for 5 turns, Starting Block 3, 2 Court Shot cards, 1 Invite
-    Card)
+  description: Arms torn apart from a contender of the "STREETZ" challenge. (-10
+    MAX HP, Gain 2 Strength for 3 turns, Starting Block 3, 2 Court Shot cards, 1
+    Invite Card)
   icon: {fileID: 21300000, guid: 7b7665f5fddc36a42b0e0c4ab6266cb5, type: 3}
   bonusMaxHP: -5
   addedCards:
@@ -28,4 +28,4 @@ MonoBehaviour:
   startingStatuses:
   - type: 0
     stacks: 2
-    duration: 5
+    duration: 3

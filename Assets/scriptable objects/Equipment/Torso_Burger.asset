@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EquipmentData
   equipmentName: Old Era Burger Themed Clothes
   slot: 1
-  description: 'Remnants of the old war on BurgerTown. I can still feel the warmth...
-    (+2 Max HP, 3 Starting Block, 2 Cups of Greed card, 1 Memory Card '
+  description: Remnants of the old war on BurgerTown. I can still feel the warmth...
+    (+2 Max HP, 3 Starting Block, 2 Cups of Greed card, 1 Memory Card)
   icon: {fileID: 21300000, guid: 0fcd3d0e59032be4ba0dc30d3e27d4c3, type: 3}
   bonusMaxHP: 2
   addedCards:

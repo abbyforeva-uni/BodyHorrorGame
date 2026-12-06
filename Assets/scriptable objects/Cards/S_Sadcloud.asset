@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d961ff19083bfe04bb81d9984befa62d, type: 3}
   m_Name: S_Sadcloud
   m_EditorClassIdentifier: Assembly-CSharp::CardData
-  cardName: Cloudy Days
+  cardName: RainyDays
   description: Apply 1 Weak for 2 turns
   cardType: 2
   energyCost: 0

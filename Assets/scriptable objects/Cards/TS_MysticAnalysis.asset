@@ -13,17 +13,14 @@ MonoBehaviour:
   m_Name: TS_MysticAnalysis
   m_EditorClassIdentifier: Assembly-CSharp::CardData
   cardName: Mystic Analysis
-  description: 'Deal 2 Damage,
+  description: 'Deal 4 Damage
 
-    Gain 1 Block
+    Draw 1 Card
 
-    Draw 1 Card,
-
-    Apply 2 Weak
-    for 1 turn '
+    Gain 2 (2) Strength'
   cardType: 0
   energyCost: 0
-  value: 2
+  value: 4
   extraDamage: 0
   extraBlock: 1
   valueColor: {r: 0.6980392, g: 0.1333333, b: 0.1333333, a: 1}
@@ -31,9 +28,9 @@ MonoBehaviour:
   cardFrame: {fileID: 21300000, guid: 845ff4cb64f4ac6439353232bb74dd8b, type: 3}
   isSpoiled: 0
   appliesStatus: 1
-  statusTargetsEnemy: 1
-  statusType: 1
+  statusTargetsEnemy: 0
+  statusType: 0
   statusStacks: 2
-  statusDuration: 1
+  statusDuration: 2
   drawCards: 1
   energyGain: 0

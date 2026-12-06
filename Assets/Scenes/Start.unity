@@ -251,7 +251,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Playtesters:
+  m_text: 'Playtesters (inorder):
 
     Florian
 
@@ -259,16 +259,24 @@ MonoBehaviour:
 
     Nicole
 
+    Thomas
+    (yes HIM)
 
-    Soon to be playtesters:
+    Akhil
 
-    ----
+    Alex
+
+    Anas
+
+    Niko
 
 
 
 
-    Btw
-    you can only have
+
+
+    Btw you can only
+    have
 
     1 of arm and 1 of torso equipment >:3
 
@@ -308,7 +316,7 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 0
+  m_fontStyle: 2
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 256
   m_textAlignment: 65535

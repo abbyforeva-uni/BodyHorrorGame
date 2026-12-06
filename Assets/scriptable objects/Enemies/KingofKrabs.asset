@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
   enemyName: '"King" Krab'
   sprite: {fileID: 21300000, guid: 40f25c1ca37d25b4980959fbec5f4dad, type: 3}
-  maxHP: 25
+  maxHP: 28
   isBoss: 0
   pattern:
   - name: Harden

@@ -53,13 +53,13 @@ MonoBehaviour:
     statusStacks: 2
     statusDuration: 1
     isBoss: 1
-  - name: '>:( LEAVE NOW'
+  - name: '>:( LEAVE NOW (5/1 WEAKEN)'
     damage: 0
     blockGain: 5
-    appliesStatus: 0
+    appliesStatus: 1
     statusTargetsSelf: 0
-    statusType: 2
-    statusStacks: 1
+    statusType: 1
+    statusStacks: 5
     statusDuration: 1
     isBoss: 1
   - name: '*Looks into your soul* (1 Strengthens)'

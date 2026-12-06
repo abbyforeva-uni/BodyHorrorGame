@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
   enemyName: Breakneck
   sprite: {fileID: 21300000, guid: 256e05e503a53d54bbe7496c31ca08ce, type: 3}
-  maxHP: 38
+  maxHP: 44
   isBoss: 0
   pattern:
   - name: ON SIGHT ! (2/2 Weakens)
@@ -46,7 +46,7 @@ MonoBehaviour:
     isBoss: 0
   - name: Weave (Ankle breaker)
     damage: 0
-    blockGain: 3
+    blockGain: 10
     appliesStatus: 0
     statusTargetsSelf: 0
     statusType: 1

@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: TS_BrittleStrength
   m_EditorClassIdentifier: Assembly-CSharp::CardData
   cardName: Brittle Strength
-  description: 'Draw 1 card
+  description: 'Draw 2 cards
 
-    Gain 2 strength this turn'
+    Gain 1 strength this turn'
   cardType: 1
   energyCost: 0
   value: 0
@@ -28,7 +28,7 @@ MonoBehaviour:
   appliesStatus: 1
   statusTargetsEnemy: 0
   statusType: 0
-  statusStacks: 2
+  statusStacks: 1
   statusDuration: 1
-  drawCards: 1
+  drawCards: 2
   energyGain: 0
